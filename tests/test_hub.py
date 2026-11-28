@@ -178,7 +178,7 @@ def test_home_shows_the_form_and_details_are_entered_once(client: TestClient, tm
                                                                          "widgets", "en-US")
     page = client.get(f"/projects/{project_id}")
     assert page.text.count("<li><h3>") == 6  # 六步都在一页上
-    assert "Brand Inc" in page.text and "Nothing to report yet" in page.text
+    assert "Brand Inc" in page.text and "Finish at least one step above to get a report." in page.text
     assert project_id in client.get("/").text
 
 
@@ -194,7 +194,7 @@ def test_bad_input_is_explained_and_nothing_is_created(client: TestClient, tmp_p
 def test_chinese_pages_on_request(client: TestClient) -> None:
     project_id = _create(client)
     page = client.get(f"/projects/{project_id}?lang=zh").text
-    assert "测量与诊断" in page and 'lang="zh"' in page and f"/projects/{project_id}/measure/start?lang=zh" in page
+    assert "<h3>测量<" in page and 'lang="zh"' in page and f"/projects/{project_id}/measure/start?lang=zh" in page
 
 
 def test_evidence_bundle_is_checked_before_it_is_kept(client: TestClient, tmp_path: Path) -> None:
@@ -207,7 +207,7 @@ def test_evidence_bundle_is_checked_before_it_is_kept(client: TestClient, tmp_pa
     good = client.post(f"/projects/{project_id}/quick-check", files={"bundle": ("x.zip", _bundle_bytes())})
     assert good.status_code == 303 and (folder / BUNDLE_NAME).is_file()
     assert projects.load(tmp_path / "runs", project_id).quick_check == BUNDLE_NAME
-    assert "Evidence bundle added." in client.get(f"/projects/{project_id}").text
+    assert "The evidence bundle is added." in client.get(f"/projects/{project_id}").text
 
 
 def test_measure_step_hands_the_user_to_the_measurement_tool(client: TestClient, backend: FakeBackend) -> None:
@@ -237,7 +237,7 @@ def test_only_finished_runs_for_this_site_can_be_attached(client: TestClient, ba
     assert projects.load(tmp_path / "runs", project_id).toast_job is None
     assert client.post(f"/projects/{project_id}/measure/attach", data={"job_id": "job1"}).status_code == 303
     assert projects.load(tmp_path / "runs", project_id).toast_job == "job1"
-    assert "Using run job1." in client.get(f"/projects/{project_id}").text
+    assert "This brand uses measurement job1." in client.get(f"/projects/{project_id}").text
 
 
 def test_page_still_opens_when_the_measurement_data_cannot_be_read(client: TestClient, backend: FakeBackend) -> None:

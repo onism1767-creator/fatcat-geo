@@ -245,7 +245,7 @@ def test_measure_step_follows_the_tool(client: TestClient, backend: FakeBackend,
     started = client.post("/tools/measure/start", data={"back": project_id})
     assert started.status_code == 303 and started.headers["location"].startswith(f"/projects/{project_id}")
     page = client.get(f"/projects/{project_id}").text
-    assert backend.tool_calls == [("start",)] and "Starting the measurement tool" in page
+    assert backend.tool_calls == [("start",)] and "The measurement tool and its local database are starting." in page
     assert 'http-equiv="refresh"' in page  # 等的时候页面自己刷新
     backend.tool = {"state": FAILED, "ours": False, "note": "本机数据库启动失败"}
     assert "did not start: 本机数据库启动失败" in client.get(f"/projects/{project_id}").text

@@ -35,130 +35,140 @@ EXPORT_NAME = "measure-export.zip"
 BEFORE_NAME, AFTER_NAME, COMPARE_NAME = "compare-before.zip", "compare-after.zip", "compare.json"
 NO_EXPORT = "no-export"  # 记在项目里的记号:这次读网站时没拿到测量结果的下载包(页面上按语言说明)
 
+# 入口页自己说的话。写法和长报告一样(决定 Z14):完整平实的句子;只为解释或保证、不带新信息的话不写;
+# 中文用全角标点和“”。步骤的名字和说明、报告里的叫法一致(测量、改进、再测)。
 T: dict[str, dict[str, str]] = {
     "en": {
-        "title": "FatCat GEO", "tagline": "Measure, diagnose, improve, measure again. Fill in once, follow the steps.",
-        "new": "Start with a brand", "brand": "Brand name", "aliases": "Other names (comma separated, optional)",
+        "title": "FatCat GEO", "tagline": "Fill in your brand once, then follow the six steps.",
+        "new": "Start with a brand", "brand": "Brand name", "aliases": "Other names, separated by commas (optional)",
+        "aliases_short": "Other names", "colon": ": ",
         "website": "Main website", "category": "Category", "locale": "Language of the questions",
-        "create": "Create", "projects": "Your brands", "none": "Nothing yet.", "back": "All brands",
+        "create": "Create", "projects": "Your brands", "none": "You have no brands yet.", "back": "All brands",
         "done": "Done", "todo": "Not yet", "running": "Running", "failed": "Failed", "later": "Not connected yet",
-        "s0": "Quick Check (optional)", "s0_help": "Run Quick Check on the website, download the evidence bundle, "
-              "and add it here. It fills the “Can AI systems read your site” chapter.",
-        "s0_add": "Add evidence bundle", "s0_have": "Evidence bundle added.",
-        "s1": "Brand details", "s1_help": "Filled in once; every later step uses these.",
-        "s2": "Measure and diagnose", "s2_help": "Asks the AIs your questions and finds where you drop out. "
-              "This opens the measurement tool with your details filled in. It uses your own AI keys: drafting the "
-              "questions makes a few calls right away, and the tool shows the full cost estimate before any "
-              "measuring starts.",
-        "s2_start": "Open the measurement tool", "s2_pick": "Finished runs for this site",
+        "s0": "Quick Check (optional)",
+        "s0_help": "Run Quick Check on the FatCat GEO website, download the evidence bundle and add it here. The "
+                   "bundle fills the report chapter “Can AI read your site”.",
+        "s0_add": "Add evidence bundle", "s0_have": "The evidence bundle is added.",
+        "s1": "Brand details", "s1_help": "You fill these in once, and every later step uses them.",
+        "s2": "Measure",
+        "s2_help": "This step asks the AIs your questions and shows the step where you drop out. The button opens the "
+                   "measurement tool with your details filled in. The tool uses your own AI keys. Drafting the "
+                   "questions makes a few calls right away, and the tool shows the full cost estimate before it "
+                   "starts measuring.",
+        "s2_start": "Open the measurement tool", "s2_pick": "Finished measurements for this site",
         "tool_boot": "Start the measurement tool",
-        "tool_stopped": "The measurement tool is not running. Start it here; no need to open anything else.",
-        "tool_starting": "Starting the measurement tool and the local database it needs. Usually a few seconds; "
-                         "a few minutes if the database has to start. This page refreshes by itself.",
+        "tool_stopped": "The measurement tool is not running. Start it here.",
+        "tool_starting": "The measurement tool and its local database are starting. This usually takes a few seconds, "
+                         "or a few minutes when the database has to start too. This page refreshes itself.",
         "tool_failed": "The measurement tool did not start: {why}",
-        "tool_ours": "The measurement tool is running (started from here).",
-        "tool_other": "The measurement tool is running. It was not started from here, so it is not stopped from "
-                      "here either.",
+        "tool_ours": "The measurement tool is running. It was started from here.",
+        "tool_other": "The measurement tool is running. It was not started from here, so this page cannot stop it.",
         "tool_stop": "Stop the measurement tool", "tool_stop_anyway": "Stop it anyway",
         "keys": "AI keys",
-        "keys_help": "Enter them here once. Keys typed here stay in this program's memory only: they are not "
-                     "written to any file and are gone when this tool closes. To keep them, put them in the .env "
-                     "file in this project's folder, using the variable names below. They are handed to the "
-                     "measurement tool when it starts. For a provider with no key here, the measurement tool "
-                     "still uses its own settings.",
+        "keys_help": "Enter your keys here once. A key typed here stays in this program's memory and is gone when the "
+                     "program closes. To keep a key, put it in the .env file in the program's folder under the "
+                     "variable name shown below. The measurement tool gets the keys when it starts. For a provider "
+                     "with no key here, the measurement tool uses its own settings.",
         "keys_page": "entered here (memory only)", "keys_file": "in .env", "keys_none": "none here",
         "keys_save": "Remember", "keys_forget": "Forget",
-        "keys_restart": "The measurement tool receives keys at the moment it starts. After changing a key, stop "
-                        "it and start it again.",
-        "s2_use": "Use this result", "s2_using": "Using run {job}.", "s2_none": "No finished run for this site yet.",
+        "keys_restart": "The measurement tool reads the keys when it starts. After you change a key, stop the tool "
+                        "and start it again.",
+        "s2_use": "Use this result", "s2_using": "This brand uses measurement {job}.",
+        "s2_none": "This site has no finished measurement yet.",
         "s2_unread": "The measurement tool's data could not be read: {why}",
-        "s2_pending": "The run you started from here is waiting in the measurement tool ({job}). It is kept only "
-                      "while that tool stays open.",
+        "s2_pending": "The measurement you started from here is waiting in the measurement tool ({job}). The tool "
+                      "keeps it only while the tool stays open.",
         "s2_pending_open": "Go back to it",
-        "s3": "Improve", "s3_help": "Reads your site (up to 10 pages, no AI, free), lists the facts it found, checks "
-              "the content and prepares a change package.",
+        "s3": "Improve",
+        "s3_help": "This step reads up to 10 pages of your site without asking any AI, so it costs nothing. It lists "
+                   "the facts it found, checks the content and prepares a package of changes.",
         "s3_start": "Read the site", "s3_again": "Read the site again",
         "s3_no_export": "The measurement tool was not running, so this reading went ahead without the measurement "
                         "results (the official-domain list and the diagnosis notes). Start the measurement tool "
                         "and read the site again to include them.",
-        "s4": "Put the changes live, then measure again",
-        "s4_help": "Put the changes on your site, record the day here, wait, then measure again with the same "
-                   "questions and the same AI models. The report then shows before and after side by side. "
-                   "The measurement used as “before” must have been made no more than 7 days before the changes "
-                   "went live.",
-        "s4_need": "Finish “Measure and diagnose” first: that run is the “before”.",
-        "s4_before": "Before: run {job}.",
-        "s4_day": "Day the changes went live", "s4_day_save": "Record", "s4_day_have": "Changes went live on {day}.",
-        "s4_cost": "Measuring again repeats run {job} exactly: same questions, same models, same number of asks. "
-                   "It starts asking the AIs as soon as you press the button; there is no confirmation page. "
-                   "That run cost ${spent}. The spending cap is the same as that run's: {cap}.",
+        "s4": "Measure again",
+        "s4_help": "Put the changes on your site and record the day here. After a while, measure again with the same "
+                   "questions and the same AI models, and the report shows before and after side by side. The "
+                   "“before” measurement must be from the 7 days before the changes went live.",
+        "s4_need": "Finish the Measure step first. That measurement is the “before”.",
+        "s4_before": "The “before” measurement is {job}.",
+        "s4_day": "Day the changes went live", "s4_day_save": "Record",
+        "s4_day_have": "The changes went live on {day}.",
+        "s4_cost": "Measuring again repeats measurement {job} with the same questions, the same models and the same "
+                   "number of asks. It starts asking the AIs as soon as you press the button, with no confirmation "
+                   "page. That measurement cost ${spent}, and the spending cap is the same as before: {cap}.",
         "s4_no_cap": "none", "s4_go": "Measure again now (about ${spent})",
         "s4_tool": "Start the measurement tool (step 3) before measuring again.",
         "s4_pending": "A re-measurement is in the measurement tool ({job}).", "s4_pending_open": "See its progress",
         "s4_pick": "Finished re-measurements", "s4_use": "Compare with this one",
-        "s4_done": "Compared run {before} with run {after}. The numbers are in the report, chapter 9.",
+        "s4_done": "Measurements {before} and {after} have been compared. The numbers are in chapter 9 of the report.",
         "s4_failed": "The comparison did not work: {why}",
         "s4_view_en": "Open the before-and-after report (English)",
         "s4_view_zh": "Open the before-and-after report (中文)",
-        "s5": "Report", "s5_help": "One long report from everything done so far. Steps not done yet say so.",
+        "s5": "Report", "s5_help": "This step puts everything done so far into one long report.",
         "s5_en": "Open report (English)", "s5_zh": "Open report (中文)",
-        "s5_nothing": "Nothing to report yet: finish at least one step above.",
+        "s5_nothing": "Finish at least one step above to get a report.",
         "err": "Something went wrong: {why}",
     },
     "zh": {
-        "title": "FatCat GEO", "tagline": "测量、诊断、改进、再测。信息填一次,照着步骤走。",
-        "new": "从一个品牌开始", "brand": "品牌名", "aliases": "别名(用逗号隔开,可不填)",
+        "title": "FatCat GEO", "tagline": "品牌信息只填一次，然后照着六个步骤做。",
+        "new": "从一个品牌开始", "brand": "品牌名", "aliases": "别名（用逗号隔开，可不填）",
+        "aliases_short": "别名", "colon": "：",
         "website": "官网", "category": "品类", "locale": "提问用的语言",
-        "create": "创建", "projects": "你的品牌", "none": "还没有。", "back": "全部品牌",
+        "create": "创建", "projects": "你的品牌", "none": "你还没有添加品牌。", "back": "全部品牌",
         "done": "做完了", "todo": "还没做", "running": "正在做", "failed": "没做成", "later": "还没接上",
-        "s0": "Quick Check(可跳过)", "s0_help": "在网站上做一次 Quick Check,下载证据包,加到这里。"
-              "它会填上报告里「AI 读不读得到你的网站」那一章。",
-        "s0_add": "加入证据包", "s0_have": "证据包已加入。",
-        "s1": "品牌信息", "s1_help": "只填这一次,后面每一步都用它。",
-        "s2": "测量与诊断", "s2_help": "拿你的问题去问各家 AI,看你卡在哪一步。这里会带着你填的信息打开测量工具。"
-              "它用的是你自己的 AI key:起草题目会马上有几次调用;正式开始测之前,它会先给你看完整的预估花费。",
+        "s0": "Quick Check（可跳过）",
+        "s0_help": "在 FatCat GEO 网站上做一次 Quick Check，下载证据包，再加到这里。证据包会填上报告里"
+                   "“AI 读不读得到你的网站”那一章。",
+        "s0_add": "加入证据包", "s0_have": "证据包已经加入。",
+        "s1": "品牌信息", "s1_help": "这些信息只填一次，后面每一步都会用到。",
+        "s2": "测量",
+        "s2_help": "这一步拿你的问题去问各家 AI，看你卡在哪一步。按钮会带着你填的信息打开测量工具。"
+                   "测量工具用的是你自己的 AI key。起草题目时会马上调用几次，正式开始测量之前，它会先给你看完整的预估花费。",
         "s2_start": "打开测量工具", "s2_pick": "这个网站已经做完的测量",
         "tool_boot": "启动测量工具",
-        "tool_stopped": "测量工具现在没开。在这里启动就行,不用另外去开别的东西。",
-        "tool_starting": "正在启动测量工具,连它要的本机数据库一起。一般十几秒;数据库要现开的话要几分钟。这一页会自己刷新。",
-        "tool_failed": "测量工具没启动起来:{why}",
-        "tool_ours": "测量工具开着(从这里启动的)。",
-        "tool_other": "测量工具开着。它不是从这里启动的,所以这里也不管关。",
+        "tool_stopped": "测量工具现在没有开，在这里启动。",
+        "tool_starting": "正在启动测量工具和它要用的本机数据库。一般要十几秒，数据库也要启动时要几分钟。这一页会自己刷新。",
+        "tool_failed": "测量工具没有启动起来：{why}",
+        "tool_ours": "测量工具开着，是从这里启动的。",
+        "tool_other": "测量工具开着。它不是从这里启动的，所以这一页关不了它。",
         "tool_stop": "关掉测量工具", "tool_stop_anyway": "仍然关掉",
         "keys": "AI key",
-        "keys_help": "只在这里填一次。在这里填的 key 只放在这个程序的内存里:不写进任何文件,入口一关就没了。"
-                     "想长期留着,就写进本项目文件夹下的 .env 文件,变量名见下面。启动测量工具时会把它们递过去。"
-                     "哪一家这里没有,测量工具照旧用它自己的配置。",
-        "keys_page": "这里填了(只在内存里)", "keys_file": "在 .env 里", "keys_none": "这里没有",
+        "keys_help": "key 在这里填一次就行。在这里填的 key 只放在这个程序的内存里，程序一关就没有了。"
+                     "想长期保留，就把它写进程序文件夹下的 .env 文件，变量名见下面。测量工具启动时会拿到这些 key。"
+                     "哪一家在这里没有 key，测量工具就用它自己的配置。",
+        "keys_page": "在这里填了（只在内存里）", "keys_file": "在 .env 里", "keys_none": "这里没有",
         "keys_save": "记下", "keys_forget": "忘掉",
-        "keys_restart": "测量工具是在启动那一刻拿到 key 的:改了 key 以后,要把它关掉再启动一次才生效。",
-        "s2_use": "用这次的结果", "s2_using": "正在用 {job} 这一单。", "s2_none": "这个网站还没有做完的测量。",
-        "s2_unread": "读不到测量工具的数据:{why}",
-        "s2_pending": "从这里交过去的那一单还在测量工具里等着({job})。测量工具开着它才在,关了就没了。",
-        "s2_pending_open": "回到这一单",
-        "s3": "改进", "s3_help": "读一遍你的网站(最多 10 页,不问 AI,不花钱),列出读到的事实,检查内容,准备一份改动包。",
+        "keys_restart": "测量工具在启动的时候读取 key。改了 key 以后，要把它关掉再启动一次。",
+        "s2_use": "用这次的结果", "s2_using": "这个品牌用的是 {job} 这次测量。",
+        "s2_none": "这个网站还没有做完的测量。",
+        "s2_unread": "读不到测量工具的数据：{why}",
+        "s2_pending": "从这里开始的那次测量还在测量工具里等着（{job}）。测量工具开着的时候它才在。",
+        "s2_pending_open": "回到这次测量",
+        "s3": "改进",
+        "s3_help": "这一步读你网站上最多 10 个页面，不问 AI，所以不花钱。它会列出读到的事实，检查内容，并准备一份改动包。",
         "s3_start": "读网站", "s3_again": "重新读一遍",
-        "s3_no_export": "读网站的时候测量工具没开,所以这一次没有带上测量结果(官网域名清单、诊断结论)。"
-                        "想带上,就先启动测量工具,再重新读一遍。",
-        "s4": "把改动放上网站,再测一次",
-        "s4_help": "把改动放上网站,在这里记下是哪天放的,等一段时间,再用同样的题、同样的 AI 型号测一次。"
-                   "报告里会把改前改后的数并排列出来。当作「改之前」的那一单,要是放上网站之前 7 天以内测的才算数。",
-        "s4_need": "先做完「测量与诊断」:那一单就是「改之前」。",
-        "s4_before": "改之前:{job} 这一单。",
-        "s4_day": "改动放上网站的日子", "s4_day_save": "记下", "s4_day_have": "改动是 {day} 放上网站的。",
-        "s4_cost": "再测会照 {job} 这一单原样重来:同样的题、同样的型号、同样的次数。一点按钮就马上开始问 AI,没有确认页。"
-                   "那一单花了 ${spent}。这次的花费上限和那一单一样:{cap}。",
-        "s4_no_cap": "没有设", "s4_go": "现在开始再测(大约 ${spent})",
-        "s4_tool": "再测之前,先在第 3 步启动测量工具。",
-        "s4_pending": "有一单再测在测量工具里({job})。", "s4_pending_open": "看它的进度",
-        "s4_pick": "已经做完的再测", "s4_use": "和这一单比",
-        "s4_done": "已经把 {before} 和 {after} 两单比过了。数在报告第 9 章。",
-        "s4_failed": "对比没做成:{why}",
-        "s4_view_en": "打开改前改后对比报告(English)", "s4_view_zh": "打开改前改后对比报告(中文)",
-        "s5": "报告", "s5_help": "把到现在做完的都拼成一份长报告。没做的步骤会照实写没做。",
-        "s5_en": "打开报告(English)", "s5_zh": "打开报告(中文)",
-        "s5_nothing": "还没有东西可以出报告:先做完上面至少一步。",
-        "err": "出了点问题:{why}",
+        "s3_no_export": "读网站的时候测量工具没有开，所以这一次没有带上测量结果（官网域名清单和诊断结论）。"
+                        "想带上的话，先启动测量工具，再重新读一遍。",
+        "s4": "再测",
+        "s4_help": "把改动放上网站，在这里记下是哪一天放的。过一段时间，再用同样的题和同样的 AI 型号测一次，"
+                   "报告会把改前改后并排列出来。“改之前”的那次测量，要是改动放上网站之前 7 天以内做的。",
+        "s4_need": "先做完“测量”这一步，那次测量就是“改之前”。",
+        "s4_before": "“改之前”的测量是 {job}。",
+        "s4_day": "改动放上网站的日期", "s4_day_save": "记下", "s4_day_have": "改动是 {day} 放上网站的。",
+        "s4_cost": "再测会照 {job} 这次测量原样重来，题、型号和次数都一样。一点按钮就马上开始问 AI，没有确认页。"
+                   "那次测量花了 ${spent}，这次的花费上限和那次一样：{cap}。",
+        "s4_no_cap": "没有设", "s4_go": "现在开始再测（大约 ${spent}）",
+        "s4_tool": "再测之前，先在第 3 步启动测量工具。",
+        "s4_pending": "有一次再测在测量工具里（{job}）。", "s4_pending_open": "看它的进度",
+        "s4_pick": "已经做完的再测", "s4_use": "和这次比",
+        "s4_done": "{before} 和 {after} 两次测量已经比过了，数在报告第 9 章。",
+        "s4_failed": "对比没有做成：{why}",
+        "s4_view_en": "打开改前改后对比报告（English）", "s4_view_zh": "打开改前改后对比报告（中文）",
+        "s5": "报告", "s5_help": "这一步把到现在做完的内容合成一份长报告。",
+        "s5_en": "打开报告（English）", "s5_zh": "打开报告（中文）",
+        "s5_nothing": "先做完上面至少一步，才能出报告。",
+        "err": "出了点问题：{why}",
     },
 }
 
@@ -189,7 +199,7 @@ def _page(lang: str, title: str, body: str, status: int = 200) -> HTMLResponse:
     return HTMLResponse(
         f'<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '<meta name="color-scheme" content="light dark">\n'
+        '<meta name="color-scheme" content="light">\n'
         f"<title>{escape(title)}</title>\n<style>{_CSS}{_HUB_CSS}</style>\n</head>\n<body>\n"
         f"<header><h1>{escape(title)}</h1>{switch}</header>\n<main>{body}</main>\n</body>\n</html>\n",
         status_code=status)
@@ -259,9 +269,10 @@ def _project_page(lang: str, p: Project, jobs: list[dict[str, Any]] | None, jobs
         f'<input type="file" name="bundle" accept=".zip" required aria-label="{escape(t["s0_add"])}">'
         f'<button type="submit" class="quiet">{escape(t["s0_add"])}</button></form>')
 
-    details = (f"<ul><li>{escape(t['brand'])}: {escape(p.brand)}</li><li>{escape(t['aliases'])}: {escape(p.aliases)}"
-               f"</li><li>{escape(t['website'])}: {escape(p.website)}</li><li>{escape(t['category'])}: "
-               f"{escape(p.category)}</li><li>{escape(t['locale'])}: {escape(p.locale)}</li></ul>")
+    filled = [("brand", p.brand), ("aliases_short", p.aliases), ("website", p.website), ("category", p.category),
+              ("locale", p.locale)]
+    details = "<ul>" + "".join(f"<li>{escape(t[key])}{t['colon']}{escape(value)}</li>"
+                               for key, value in filled if value) + "</ul>"
 
     tool = tool or {"state": RUNNING, "ours": False, "note": ""}
 
