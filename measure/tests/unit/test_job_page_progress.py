@@ -41,7 +41,7 @@ def test_verify_phase_shows_its_own_progress_and_a_bounded_wait():
     job.last_result_at = now - timedelta(minutes=1)  # 核对网页在报进度:不算卡住
     page = _page(job)
     assert "核对网页" in page and "已开 4/10 个" in page and "最多再等 13.0 分钟" in page  # 15 − 2
-    assert "总进度 84%" in page and "提问 100%(已问 3/3)" in page  # 核对段 80 + 12 × 0.4;提问段自己 100%
+    assert "总进度 84%" in page and "提问 100%（已问 3/3）" in page  # 核对段 80 + 12 × 0.4;提问段自己 100%
     assert "预计还需约" not in page  # 不再显示按提问速度算的「还需 0 分钟」
     assert "正在核对 AI 引用的网页" in page  # 阶段名照旧
     assert 'style="width: 40%"' in page  # 核对进度条
@@ -49,7 +49,7 @@ def test_verify_phase_shows_its_own_progress_and_a_bounded_wait():
     job.verify_stage = "render"
     assert "正在用浏览器补抓抽不出正文的网页" in _page(job)
     job.verify_stage = "done"
-    assert "网页核对完成,正在整理结果" in _page(job)
+    assert "网页核对完成，正在整理结果" in _page(job)
     en = _page(job, "en")
     assert "Checking pages" in en and "4/10 opened" in en
 
@@ -105,38 +105,38 @@ def _sampling_job(now: datetime, *, budget: float | None, estimate: float | None
 
 def test_the_job_page_reestimates_from_this_checks_own_spend_and_warns_only_when_it_matters():
     """边跑边重估(用户 2026-11-18 定):一个型号自己问满 5 次起,任务页写
-    「照目前的花费,这一单预计共约 $N(开跑前估的是 $M)」;
+    「照现在的花费,这一单预计共约 $N(开跑前估的是 $M)」;
     会在问完之前到费用上限、或比开跑前估的贵出五成才提醒;只提醒,照常跑。"""
     now = datetime.now(UTC)
     # 均价 $0.30(开跑前估 $0.10):预计 1.5 + 15 × 0.3 = $6.00,是预估 $2.00 的 3 倍;没设上限
     pricey = dict(done=5, paid_runs=5, spent_usd=1.5)
     page = _page(_sampling_job(now, budget=None, estimate=2.0, leg=pricey))
-    assert "照目前的花费,这一单预计共约 $6.00(开跑前估的是 $2.00)。" in page
-    assert "这一单比开跑前估的贵:预计共约 $6.00,是开跑前估的 3.0 倍。 没有设费用上限,会一直问完。" in page  # noqa: E501
+    assert "照现在的花费，这次测量预计一共约 $6.00，开始前的预估是 $2.00。" in page
+    assert "这次测量比开始前预估的贵：预计一共约 $6.00，是预估的 3.0 倍。 没有设费用上限，测量会一直问到完。" in page  # noqa: E501
     en = _page(_sampling_job(now, budget=None, estimate=2.0, leg=pricey), "en")
-    assert "At the current spend this check will cost about $6.00 in all (estimated $2.00 before it started)." in en
-    assert "This check is costing more than estimated: about $6.00 in all, 3.0 times the estimate." in en
+    assert "At the current spend this measurement will cost about $6.00 in all. The estimate before it started was $2.00." in en  # noqa: E501
+    assert "This measurement is costing more than estimated: about $6.00 in all, 3.0 times the estimate." in en
     assert "No spending cap is set, so it will run to the end." in en
 
     # 设了上限 $3:还发得出 ⌈1.5 ÷ 0.3⌉ = 5 次 → 问到 10/20 = 50% 左右就到上限;提醒说上限,不再重复说「比预估贵」
     capped = _page(_sampling_job(now, budget=3.0, estimate=2.0, leg=pricey))
-    assert ("照这个速度,问到 50% 左右就会到费用上限 $3.0,问不完。"
-            "到上限会自动停,已问的都保留,停下后可以选择补齐。") in capped
-    assert "这一单比开跑前估的贵" not in capped and "没有设费用上限" not in capped
+    assert ("照这个速度，问到 50% 左右就会到费用上限 $3.0，问不完。"
+            "到了上限测量会自动停下，已经问到的都保留，停下以后可以选择补齐。") in capped
+    assert "这次测量比开始前预估的贵" not in capped and "没有设费用上限" not in capped
     assert "at around 50%" in _page(_sampling_job(now, budget=3.0, estimate=2.0, leg=pricey), "en")
 
     # 和预估差不多(1.2 倍):只有那一句,不提醒
     calm = _page(_sampling_job(now, budget=None, estimate=2.0, leg=dict(done=5, paid_runs=5, spent_usd=0.6)))
-    assert "照目前的花费,这一单预计共约 $2.40(开跑前估的是 $2.00)。" in calm and "这一单比开跑前估的贵" not in calm
+    assert "照现在的花费，这次测量预计一共约 $2.40，开始前的预估是 $2.00。" in calm and "这次测量比开始前预估的贵" not in calm  # noqa: E501
     # 旧单没有开跑前的预估:只报数
     plain = _page(_sampling_job(now, budget=None, estimate=None, leg=pricey))
-    assert "照目前的花费,这一单预计共约 $6.00。" in plain and "开跑前估的" not in plain
+    assert "照现在的花费，这次测量预计一共约 $6.00。" in plain and "开始前的预估" not in plain
     # 还没问满 5 次、或者已经不在提问阶段:不显示
     early = _page(_sampling_job(now, budget=None, estimate=2.0, leg=dict(done=4, paid_runs=4, spent_usd=1.2)))
-    assert "照目前的花费" not in early
+    assert "照现在的花费" not in early
     later = _sampling_job(now, budget=None, estimate=2.0, leg=pricey)
     later.phase = "phase_verify"
-    assert "照目前的花费" not in _page(later)
+    assert "照现在的花费" not in _page(later)
 
 
 def _app_with(job: DiagnosisJob) -> TestClient:
@@ -173,7 +173,7 @@ def test_the_warning_carries_a_raise_the_cap_button_and_a_stop_button_that_work_
     assert client.post(f"/jobs/{job.job_id}/stop?lang=zh", follow_redirects=False).status_code == 303
     assert job.stop_requested is True
     stopping = client.get(f"/jobs/{job.job_id}?lang=zh").text
-    assert "正在停下:手头正在问的这几次回来后就不再提问,已问的都保留" in stopping and "把上限提高到" not in stopping
+    assert "正在停下。正在问的这几次回来以后就不再提问，已经问到的都保留" in stopping and "把上限提高到" not in stopping
 
 
 def test_only_a_stop_button_when_there_is_no_cap_and_nothing_happens_outside_the_asking_phase():
@@ -182,7 +182,7 @@ def test_only_a_stop_button_when_there_is_no_cap_and_nothing_happens_outside_the
     job = _sampling_job(now, budget=None, estimate=2.0, leg=pricey)
     client = _app_with(job)
     page = client.get(f"/jobs/{job.job_id}?lang=zh").text
-    assert "这一单比开跑前估的贵" in page and "现在停下" in page and "把上限提高到" not in page
+    assert "这次测量比开始前预估的贵" in page and "现在停下" in page and "把上限提高到" not in page
     client.post(f"/jobs/{job.job_id}/raise_cap?lang=zh", data={"budget": "9"}, follow_redirects=False)
     assert job.budget_usd is None  # 这一单本来没设上限:提高上限什么也不做
 
@@ -195,3 +195,19 @@ def test_only_a_stop_button_when_there_is_no_cap_and_nothing_happens_outside_the
     client2.post(f"/jobs/{done.job_id}/stop?lang=zh", follow_redirects=False)
     client2.post(f"/jobs/{done.job_id}/raise_cap?lang=zh", data={"budget": "9"}, follow_redirects=False)
     assert done.stop_requested is False and done.budget_usd == 3.0
+
+
+def test_the_spend_is_drawn_as_a_bar_against_the_cap_or_the_estimate():
+    """已花费的条(用户 2026-11-27 要):设了上限对着上限画,没设就对着开始前的预估画,两样都没有只写数。"""
+    now = datetime.now(UTC)
+    early = dict(done=1, paid_runs=1, spent_usd=1.0)  # 只问了 1 次:还不到重估的门槛,页面上只有这三条
+    capped = _sampling_job(now, budget=4.0, estimate=2.0, leg=early)
+    page = _page(capped)
+    assert "已花费 $1.0000，上限 $4.0" in page and '<div class="bar spend"><div style="width: 25%">' in page
+    assert "Spent $1.0000 of the $4.0 cap" in _page(capped, "en")
+    over = dict(done=1, paid_runs=1, spent_usd=3.0)  # 花得比预估多:条画满,不画出框
+    page = _page(_sampling_job(now, budget=None, estimate=2.0, leg=over))
+    assert "已花费 $3.0000，开始前的预估是 $2.00" in page and '<div class="bar spend"><div style="width: 100%">' in page
+    page = _page(_sampling_job(now, budget=None, estimate=None, leg=early))
+    assert "已花费 $1.0000" in page and 'class="bar spend"' not in page
+

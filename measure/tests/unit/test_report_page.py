@@ -353,7 +353,7 @@ def test_job_page_shows_remaining_time_from_actual_pace(client_and_job):
     job.total_runs, job.sampling_base_runs, job.completed_runs = 300, 250, 260  # 开场复用 250 条,这次新问了 10 条
     assert "预计还需约 40." in client.get(f"/jobs/{job.job_id}?lang=zh").text  # 10 分钟 10 条 → 剩 40 条 40 分钟
     job.sampling_base_runs, job.completed_runs = 0, 0
-    assert "第一批结果还没回来" in client.get(f"/jobs/{job.job_id}?lang=zh").text
+    assert "第一批结果回来以后" in client.get(f"/jobs/{job.job_id}?lang=zh").text
     job.state, job.phase = JobState.DONE, "phase_done"
 
 
@@ -1124,9 +1124,9 @@ def test_partial_job_can_resume_to_fill_gaps_and_raise_the_cap(monkeypatch):
     job.state, job.phase = JobState.PARTIAL, "phase_partial"
     app.state.ctx.registry.add(job)
     page = client.get(f"/jobs/{job.job_id}?lang=zh").text
-    assert "接着跑(只补没问完的)" in page and "提高费用上限" in page and "看报告" in page
+    assert "接着跑（只补没问完的）" in page and "提高费用上限" in page and "看报告" in page
     home = client.get("/?lang=zh").text
-    assert "接着跑(只补没问完的)" in home and "看报告" in home
+    assert "接着跑（只补没问完的）" in home and "看报告" in home
     report = client.get(f"/jobs/{job.job_id}/report?lang=zh").text
     assert "· m2 <span class=\"muted\">(提前停,没问完)</span>" in report and "· m1 <span" not in report
     before = job.fingerprint
