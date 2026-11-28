@@ -70,6 +70,17 @@ def test_launchers_are_plain_ascii_and_clear_the_python_environment() -> None:
         text.encode("ascii")  # 不是纯英文的 .bat 在别人的电脑上会乱码
         assert 'set "PYTHONPATH="' in text and 'set "PYTHONHOME="' in text and 'cd /d "%~dp0"' in text
     assert "--open" in build.START_BAT and '--env-file ".env"' in build.START_BAT
+    assert f"--stop-script {build.STOP_NAME}" in build.START_BAT  # 中文的提示由程序打印,要告诉它停止脚本叫什么
     assert "-m fatcat stop" in build.STOP_BAT
     for readme in (build.README_EN, build.README_ZH):
         readme.format(version="0", port=1, pyver="3", pgver="18")  # 占位都填得上
+
+
+def test_the_window_hints_come_in_both_languages_and_name_the_stop_script() -> None:
+    from fatcat.cli import _window_hints
+
+    lines = [line for line in _window_hints(build.STOP_NAME) if line]
+    english, chinese = lines[0::2], lines[1::2]
+    assert len(english) == len(chinese) == 3
+    assert all(line.isascii() for line in english) and not any(line.isascii() for line in chinese)
+    assert build.STOP_NAME in english[-1] and build.STOP_NAME in chinese[-1]

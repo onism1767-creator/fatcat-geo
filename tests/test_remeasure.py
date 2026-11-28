@@ -64,7 +64,7 @@ def test_measuring_again_states_the_cost_and_needs_the_day_first(client: TestCli
     assert "Measure again now (about $19.23)" in page
 
     started = client.post(f"/projects/{project_id}/remeasure/start")
-    assert started.status_code == 303 and started.headers["location"] == "http://127.0.0.1:8600/jobs/feed00000001"
+    assert started.status_code == 303 and started.headers["location"] == "http://127.0.0.1:8600/jobs/feed00000001?lang=en"
     saved = projects.load(tmp_path / "runs", project_id)
     assert backend.retests == ["job1"] and (saved.baseline_job, saved.retest_pending) == ("job1", "feed00000001")
     client.post(f"/projects/{project_id}/remeasure/start")  # 连点两下:只起一单,不花两份钱

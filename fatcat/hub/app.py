@@ -13,7 +13,7 @@ from datetime import date
 from html import escape
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
@@ -189,8 +189,38 @@ a { color: inherit; }
 """
 
 
+LANG_COOKIE = "fatcat_lang"  # 测量工具用同一个名字:cookie 只认主机名不认端口,在这边选的语言那边也认
+_REPORT_PATHS = ("/report", "/compare")  # 报告出哪种语言是每次点的,不算选界面语言,不记
+
+
+def _browser_lang(header: str | None) -> str:
+    """浏览器最想要的语言是中文就给中文,其余给英文。"""
+    best, best_q = "", -1.0
+    for part in (header or "").split(","):
+        tag, _, param = part.partition(";")
+        param = param.strip()
+        try:
+            q = float(param[2:]) if param.startswith("q=") else 1.0
+        except ValueError:
+            q = 0.0
+        if tag.strip() and q > best_q:
+            best, best_q = tag.strip().lower(), q
+    return "zh" if best.startswith("zh") else "en"
+
+
 def _lang(request: Request) -> str:
-    return "zh" if request.query_params.get("lang") == "zh" else "en"
+    """界面语言(产品文档 D49):地址里写明的最先;没有就用上次选的;再没有,第一次打开看浏览器的语言。"""
+    chosen = request.query_params.get("lang") or request.cookies.get(LANG_COOKIE)
+    if chosen:
+        return "zh" if chosen == "zh" else "en"
+    return _browser_lang(request.headers.get("accept-language"))
+
+
+def _with_lang(url: str, lang: str) -> str:
+    """给去测量工具的地址带上界面语言:跳过去的页面和这边是同一种语言。"""
+    parts = urlsplit(url)
+    query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True) if key != "lang"]
+    return urlunsplit(parts._replace(query=urlencode([*query, ("lang", lang)])))
 
 
 def _page(lang: str, title: str, body: str, status: int = 200) -> HTMLResponse:
@@ -299,7 +329,8 @@ def _project_page(lang: str, p: Project, jobs: list[dict[str, Any]] | None, jobs
         measure += f'<p>{escape(t["tool_stopped"])}</p>' + tool_form("start", t["tool_boot"], quiet=False)
     if p.toast_pending and p.toast_pending != p.toast_job:
         measure += (f'<p>{escape(t["s2_pending"].format(job=p.toast_pending))} '
-                    f'<a href="{escape(toast_url)}/jobs/{p.toast_pending}/confirm">{escape(t["s2_pending_open"])}</a></p>')
+                    f'<a href="{escape(_with_lang(f"{toast_url}/jobs/{p.toast_pending}/confirm", lang))}">'
+                    f'{escape(t["s2_pending_open"])}</a></p>')
     if p.toast_job:
         measure += f'<p>{escape(t["s2_using"].format(job=p.toast_job))}</p>'
     if jobs is None:
@@ -340,7 +371,8 @@ def _project_page(lang: str, p: Project, jobs: list[dict[str, Any]] | None, jobs
         known = {j["job_id"]: j for j in (jobs or [])}
         if p.retest_pending and p.retest_pending != p.retest_job:
             again += (f'<p>{escape(t["s4_pending"].format(job=p.retest_pending))} '
-                      f'<a href="{escape(toast_url)}/jobs/{p.retest_pending}">{escape(t["s4_pending_open"])}</a></p>')
+                      f'<a href="{escape(_with_lang(f"{toast_url}/jobs/{p.retest_pending}", lang))}">'
+                      f'{escape(t["s4_pending_open"])}</a></p>')
         elif p.deploy_day and before_job in known:
             if tool["state"] == RUNNING:
                 spent = known[before_job].get("spent_usd")
@@ -393,6 +425,16 @@ def create_app(root: Path, backend: Any, *, inline_jobs: bool = False) -> FastAP
         if stale.improve_state == "running":
             projects.update(root, stale.id, improve_state="failed", improve_note="上次没跑完程序就关了,请重新点一次。")
     app = FastAPI(title="FatCat GEO")
+
+    @app.middleware("http")
+    async def remember_lang(request: Request, call_next):  # type: ignore[no-untyped-def]
+        """用户在地址里选过界面语言,就记一年:下次打开还是它(产品文档 D49)。先注册 = 在里层,被拒绝的请求到不了这里。"""
+        response = await call_next(request)
+        chosen = request.query_params.get("lang")
+        if (chosen in ("zh", "en") and request.cookies.get(LANG_COOKIE) != chosen
+                and not request.url.path.endswith(_REPORT_PATHS)):
+            response.set_cookie(LANG_COOKIE, chosen, max_age=365 * 24 * 3600, samesite="lax", httponly=True)
+        return response
 
     @app.middleware("http")
     async def guard(request: Request, call_next):  # type: ignore[no-untyped-def]
@@ -525,7 +567,7 @@ def create_app(root: Path, backend: Any, *, inline_jobs: bool = False) -> FastAP
         found = _JOB_IN_URL.search(url)
         if found:  # 记下交过去的是哪一单:浏览器这就离开本页了,回来时要有路找回去
             projects.update(root, p.id, toast_pending=found.group(1))
-        return RedirectResponse(url, status_code=303)
+        return RedirectResponse(_with_lang(url, lang), status_code=303)
 
     @app.post("/projects/{project_id}/measure/attach")
     def measure_attach(request: Request, project_id: str, job_id: str = Form("")) -> Response:
@@ -574,7 +616,7 @@ def create_app(root: Path, backend: Any, *, inline_jobs: bool = False) -> FastAP
                 return show(lang, p, str(exc), 502)
             found = _JOB_IN_URL.search(url)
             projects.update(root, p.id, baseline_job=before, retest_pending=found.group(1) if found else None)
-        return RedirectResponse(url, status_code=303)
+        return RedirectResponse(_with_lang(url, lang), status_code=303)
 
     @app.post("/projects/{project_id}/remeasure/attach")
     def remeasure_attach(request: Request, project_id: str, job_id: str = Form("")) -> Response:
