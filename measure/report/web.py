@@ -39,6 +39,7 @@ from report.narrative import (
     api_line_text,
     count_models,
     pct,
+    plural_s,
     retest_swap_lines,
     same_ai_reminder,
     sampling_lines,
@@ -110,6 +111,7 @@ def _templates(target_name: TargetNamer) -> Jinja2Templates:
     env.globals["swap_lines"] = lambda swaps, lang: retest_swap_lines(swaps, target_name, lang)  # 再测换型号(11-13)
     # 第三轮审核 B4 / B5:报告页与结果文件同一处拼句、同一个百分比算法
     env.globals["pct"] = pct
+    env.globals["plural_s"] = plural_s  # 英文数量是 1 时不加复数尾巴
     env.globals["sentiment_items_text"] = sentiment_items_text
     env.globals["sampling_lines"] = lambda job, lang: sampling_lines(job, target_name, lang)
     env.globals["same_ai_reminder"] = same_ai_reminder

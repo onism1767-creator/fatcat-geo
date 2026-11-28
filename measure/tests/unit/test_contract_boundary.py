@@ -53,8 +53,8 @@ def test_raw_layer_fields_exactly_whitelisted():
     for model, expected in WHITELISTS.items():
         actual = set(model.model_fields)
         assert actual == expected, (
-            f"{model.__name__} 字段集合偏离白名单:多出 {actual - expected},缺少 {expected - actual}。"
-            "原始层字段增删属第 6 章契约改动,需评审后同步更新本白名单。"
+            f"{model.__name__} 字段集合偏离白名单：多出 {actual - expected}，缺少 {expected - actual}。"
+            "原始层字段增删属第 6 章契约改动，需评审后同步更新本白名单。"
         )
 
 
@@ -65,4 +65,4 @@ def test_raw_layer_fields_contain_no_judgment_terms():
         for field in model.model_fields
         if any(term in field.lower() for term in FORBIDDEN_FIELD_TERMS)
     ]
-    assert not offenders, f"原始层出现判定类字段(属 L2 判定器职责): {offenders}"
+    assert not offenders, f"原始层出现判定类字段（属 L2 判定器职责）：{offenders}"

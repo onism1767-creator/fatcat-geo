@@ -418,9 +418,9 @@ def run_expectations(detector, expectations):
     for sample_name, expected in expectations[detector.version].items():
         observation = detector.detect(SAMPLES[sample_name], BRAND)
         if expected is None:
-            assert observation is None, f"{sample_name}: 应无观测"
+            assert observation is None, f"{sample_name}：应无观测"
             continue
-        assert observation is not None, f"{sample_name}: 应有观测"
+        assert observation is not None, f"{sample_name}：应有观测"
         assert observation.detector_name == detector.name
         assert observation.detector_version == detector.version
         assert observation.run_id == SAMPLES[sample_name].run_id
@@ -459,9 +459,9 @@ def test_brand_mention_detector_matches_archived_expectations():
     for sample_name, expected in expectations.items():
         observation = detector.detect(SAMPLES[sample_name], BRAND)
         if expected is None:
-            assert observation is None, f"{sample_name}: 应无观测"
+            assert observation is None, f"{sample_name}：应无观测"
             continue
-        assert observation is not None, f"{sample_name}: 应有观测"
+        assert observation is not None, f"{sample_name}：应有观测"
         assert observation.detector_name == detector.name
         assert observation.detector_version == detector.version
         assert observation.run_id == SAMPLES[sample_name].run_id
@@ -475,9 +475,9 @@ def test_citation_detector_matches_archived_expectations():
     for sample_name, expected in expectations.items():
         observation = detector.detect(SAMPLES[sample_name], BRAND)
         if expected is None:
-            assert observation is None, f"{sample_name}: 应无观测"
+            assert observation is None, f"{sample_name}：应无观测"
             continue
-        assert observation is not None, f"{sample_name}: 应有观测"
+        assert observation is not None, f"{sample_name}：应有观测"
         assert observation.detector_version == detector.version
         for field, value in expected.items():
             assert getattr(observation, field) == value, f"{sample_name}.{field}"

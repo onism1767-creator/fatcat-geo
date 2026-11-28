@@ -140,14 +140,14 @@ def test_confirm_page_shows_measured_counts_only_after_calibration():
         return client.get(resp.headers["location"]).text
 
     before = page(None)
-    assert "自动校准还没做" in before
+    assert "自动校准还没有做" in before
     after = page(report)
-    assert "自动校准还没做" not in after
-    assert "自动校准(2026-10-21,非人工核对;900 条真实回答)" in after
-    assert "规则认出 600/1200,模糊认出 1198/1200,裁判认出 69/70" in after
-    assert "规则误认 0/600,模糊误认 3/600,裁判误认 0/70" in after
+    assert "自动校准还没有做" not in after
+    assert "自动校准（2026-10-21，非人工核对；900 条真实回答）" in after
+    assert "规则认出 600/1200，模糊认出 1198/1200，裁判认出 69/70" in after
+    assert "规则误认 0/600，模糊误认 3/600，裁判误认 0/70" in after
     assert "规则与模糊判法不同 31/900 条" in after and "两家裁判一致 91/95 条" in after
-    assert "低档用规则,中档用模糊,高档用裁判" in after
+    assert "低档用规则，中档用模糊，高档用裁判" in after
     assert "裁判这次没测" not in after and "判法改过了" not in after and "程序造的难题" not in after
 
 
@@ -305,13 +305,13 @@ def test_versions_are_recorded_and_a_changed_detector_is_flagged(tmp_path: Path,
     zh, en = calibration_text(report, "zh"), calibration_text(report, "en")
     assert "判法改过了" not in zh and "has changed since" not in en
     assert "裁判这次没测" in zh and "the judge was not tested this time" in en
-    assert "规则误认 0/7,模糊误认 0/7" in zh and "规则认出 3/3,模糊认出 3/3" in zh
+    assert "规则误认 0/7，模糊误认 0/7" in zh and "规则认出 3/3，模糊认出 3/3" in zh
     assert "rules false alarms 0/7, fuzzy 0/7" in en and "rules recognised 3/3, fuzzy 3/3" in en
 
     newer = {**current_versions(), "fuzzy": report.detector_versions["fuzzy"] + 1}
     monkeypatch.setattr("engine.calibration.current_versions", lambda: newer)
     assert report.stale_methods() == ["fuzzy"]
-    assert "这份校准之后,模糊的判法改过了,上面是旧版的数字" in calibration_text(report, "zh")
+    assert "这份校准之后，模糊的判法改过了，上面是旧版的数字" in calibration_text(report, "zh")
     assert "the fuzzy method has changed since this calibration" in calibration_text(report, "en")
 
 

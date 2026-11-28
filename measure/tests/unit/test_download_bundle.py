@@ -68,14 +68,15 @@ def test_bundle_has_the_five_files_built_from_the_database(storage):
 
     summary = archive.read("summary.md").decode("utf-8")
     assert summary.startswith("# 极光CRM AI 可见度报告") and "## 这次是怎么测的" in summary
-    assert "题目 1 道 · 型号 2 个 · 每题问 3 次" in summary and "S1 · m1" in summary
-    assert "测试时间:2026-08-24 09:00 UTC+8 至 2026-08-24 09:30 UTC+8" in summary  # 和网页一样:当地时间 + 时区
-    assert "档位:低档 —— 每道题问 3 次;「提到你」按你的名字和别名精确匹配(整词)" in summary  # S9.1
-    assert "## AI 回答里写你的名字,最常见的几种写法" in summary and "- auroracrms · 3 · 还没登记" in summary  # S9.2b
-    assert "## 提前停的型号" in summary and "s2 的 m2 提前停了:失败太多。" in summary  # S10.2
+    assert "我们向 2 个型号问了 1 道题，每题问 3 次" in summary and "S1 · m1" in summary
+    # 和网页一样:当地时间 + 时区
+    assert "测试从 2026-08-24 09:00 UTC+8 开始，到 2026-08-24 09:30 UTC+8 结束。" in summary
+    assert "这次用的是低档：每道题问 3 次，“提到你”按你的名字和别名精确匹配（整词）" in summary  # S9.1
+    assert "## AI 回答里写你的名字，最常见的几种写法" in summary and "- auroracrms · 3 · 还没登记" in summary  # S9.2b
+    assert "## 提前停的型号" in summary and "s2 的 m2 提前停了：失败太多。" in summary  # S10.2
     assert "## 各 AI 一句话" in summary and "## 建议先做" in summary and "## 文件说明" in summary
-    assert "竞品提及对比(AI 回答里提到谁更多):你 12/30 · 竞品甲 20/30(比你多)" in summary
-    assert "提到你的 18 句话里:正面 1(6%)、中性 9(50%)、负面 8(44%)" in summary
+    assert "竞品提及对比（AI 回答里提到谁更多）：你 12/30 · 竞品甲 20/30（比你多）" in summary
+    assert "提到你的 18 句话里：正面 1（6%）、中性 9（50%）、负面 8（44%）" in summary
 
     en = _client(job).get(f"/jobs/{job.job_id}/download?lang=en")
     assert "## How this was measured" in zipfile.ZipFile(io.BytesIO(en.content)).read("summary.md").decode("utf-8")
@@ -95,12 +96,36 @@ def test_summary_names_the_judges_and_where_they_fall_short(storage):
     job.sampling = job.sampling.model_copy(update={
         "judge_targets": [Target(surface="s1", model="m1"), Target(surface="s2", model="m2")], "n_own_vendor": 2})
     text = summary()
-    reminder = "进行结论判断的时候测量和判断使用了同一家 AI,结论可能存在偏差。"
-    assert "AI 裁判:S1 · m1;s2 · m2;" in text
+    reminder = "进行结论判断的时候测量和判断使用了同一家 AI，结论可能存在偏差。"
+    assert "AI 裁判是 S1 · m1、s2 · m2。" in text
     assert text.count(reminder) == 1 and text.index(reminder) < text.index("## 各 AI 一句话")  # 结果前,只一次
     job.sampling = job.sampling.model_copy(update={"judge_targets": [], "n_own_vendor": 0, "no_judge": ["S9"]})
     text = summary()
-    assert "S9 无法进行 AI 判断,这单没有 AI 裁判" in text and "AI 裁判:" not in text and reminder not in text
+    assert "S9 无法进行 AI 判断，这次测量没有 AI 裁判" in text and "AI 裁判是" not in text and reminder not in text
+
+
+def test_summary_keeps_the_two_spots_the_improve_tool_reads_by_machine(storage):
+    """汇总文件里有两处是改进工具机器读的,改措辞、改标点时不能动(2026-11-28 改文案时动过一次,当场改回):
+    一,带灯的行按半角分号拆成一格一格(butter/sources.py 的 parse_toast_summary);
+    二,测量方法版本按"方法版本 0.4.x / Method version 0.4.x"取(butter/measure/toast.py 的 _METHOD)。"""
+    import re
+
+    job = finished_job()
+    job.domain_list = BrandDomainList(primary="aurora-crm.com", discovered_at=datetime(2026, 10, 14, tzinfo=UTC),
+                                      public_suffix_list="t")
+    lights = ("🟢", "🟡", "🔴", "⚪")
+    for lang in ("zh", "en"):
+        resp = _client(job).get(f"/jobs/{job.job_id}/download?lang={lang}")
+        summary = zipfile.ZipFile(io.BytesIO(resp.content)).read("summary.md").decode("utf-8")
+        version = re.search(r"(?:方法版本|Method version)\s*([0-9][0-9.]*)", summary)
+        assert version is not None and version.group(1) == job.sampling.method_version, lang
+        rows = [line for line in summary.splitlines()
+                if line.startswith("- ") and sum(line.count(mark) for mark in lights) >= 2]
+        assert rows, lang  # 夹具里每个型号至少两步有灯
+        for row in rows:
+            cells = [cell for cell in row.split(";") if any(mark in cell for mark in lights)]
+            assert len(cells) == sum(row.count(mark) for mark in lights), (lang, row)  # 一格一个灯
+            assert "；" not in row, (lang, row)
 
 
 def test_bundle_is_only_for_finished_jobs(storage):

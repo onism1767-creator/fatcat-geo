@@ -162,9 +162,9 @@ def test_percentages_round_half_up_the_same_way_everywhere():
     assert [percent(k / n) for k, n in [(1, 8), (3, 8), (5, 8), (29, 200), (7, 16), (0, 5), (5, 5), (1, 3)]] == [
         13, 38, 63, 15, 44, 0, 100, 33]
     assert pct(1, 8) == 13 and pct(0, 0) == 0
-    assert render_msg(msg("citation.rate", **rate_params(rate(1, 8))), "zh") == "被引比例:1/8 = 13%"
+    assert render_msg(msg("citation.rate", **rate_params(rate(1, 8))), "zh") == "被引比例：1/8 = 13%"
     assert render_msg(msg("citation.rate", **rate_params(rate(1, 8))), "zh", "plain") == (
-        "本次 8 次回答里,1 次(13%)拿你的官网当参考")
+        "本次 8 次回答里，1 次（13%）拿你的官网当参考")
 
 
 def test_plain_register_renders_counts_and_falls_back():
@@ -175,11 +175,11 @@ def test_plain_register_renders_counts_and_falls_back():
 
     line = msg("citation.rate", **rate_params(rate(7, 16)))
     # 计数在前、百分比跟在后面(用户定 S8)
-    assert render_msg(line, "zh", "plain") == "本次 16 次回答里,7 次(44%)拿你的官网当参考"
-    assert render_msg(line, "zh") == "被引比例:7/16 = 44%"  # 审计视图:计数 + 比例,不出区间
+    assert render_msg(line, "zh", "plain") == "本次 16 次回答里，7 次（44%）拿你的官网当参考"
+    assert render_msg(line, "zh") == "被引比例：7/16 = 44%"  # 审计视图:计数 + 比例,不出区间
     nested = msg("caution.unobservable", stages=[msg("stage.ACCESS"), msg("stage.RETRIEVAL")])
-    assert "官网访问(爬虫能不能进你的网站)" in render_msg(nested, "zh", "plain")  # 正式用词(口语解释)
-    assert render_msg(nested, "zh") == "以下阶段不可观测,未参与瓶颈定位:ACCESS、RETRIEVAL"
+    assert "官网访问（爬虫能不能进你的网站）" in render_msg(nested, "zh", "plain")  # 正式用词(口语解释)
+    assert render_msg(nested, "zh") == "以下阶段不可观测，未参与瓶颈定位：ACCESS、RETRIEVAL"
     assert render_msg(msg("common.caliber", surface="s", model="m", n_prompts=1, n_valid=1, n_total=1,
                           stop_reasons="", n_refused=0, n_empty=0, n_failed=0), "zh", "plain").startswith("口径")
 

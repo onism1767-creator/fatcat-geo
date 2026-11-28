@@ -191,7 +191,7 @@ def test_report_metrics_carry_caliber(client_and_job):
     html = client.get(f"/jobs/{job.job_id}/report?lang=zh").text
     assert "N_valid" in html and "stop_reasons" in html
     assert "题数=1" in html and "/30 = " in html  # 计数 + 比例,不出区间(v0.4.26 S2)
-    assert "操作阈值(v1 初始值,未经校准)" in html  # 阈值口径自报,且标明未校准
+    assert "操作阈值（v1 初始值，未经校准）" in html  # 阈值口径自报,且标明未校准
     assert "最强瓶颈信号在" in html and "失败最可能" not in html  # 定位措辞去因果
     assert job.fingerprint in html  # 任务快照指纹
 
@@ -207,7 +207,8 @@ def test_report_recommendations_carry_evidence_ids(client_and_job):
     zh = MESSAGES["zh"]
     struct = next(e for e in REGISTRY if e.id == "EVIDENCE_STRUCT_V1")
     assert f'[{zh["kind_geo_method"]}]' in html
-    assert f'{zh["card_basis"]}:{LEVEL_LABELS["zh"][struct.evidence_level]}{zh["card_sources_below"]}' in html
+    level = LEVEL_LABELS["zh"][struct.evidence_level]
+    assert f'{zh["card_basis"]}{zh["colon"]}{level}{zh["card_sources_below"]}' in html
     assert zh["card_disclaimer"] in html
     assert "证据等级" in html
 
@@ -232,26 +233,26 @@ def test_user_view_leads_with_plain_language(client_and_job):
     红绿灯状态、去重后的建议(标支持数);技术记录折叠在最后。"""
     client, job, _ = client_and_job
     html = client.get(f"/jobs/{job.job_id}/report?lang=zh").text
-    assert "这次检测告诉了我们什么" in html and html.index("这次检测告诉了我们什么") < html.index('id="methods"')
+    assert "这次测量告诉了我们什么" in html and html.index("这次测量告诉了我们什么") < html.index('id="methods"')
     # 每个型号一句结论,S8.7 起在证据区
-    assert "用户主动问起时 S1 · m1 能介绍你,但用户不提你时 S1 · m1 几乎不会想到你" in html
+    assert "用户主动问起时 S1 · m1 能介绍你，但用户不提你时 S1 · m1 几乎不会想到你" in html
     assert "用户直接问起你时的表现本次没测" in html  # 缺项句尾说明
     view = user_view_of(html)
     # 各 AI 一句话(写法 1,用户定 2026-10-14):每个型号的百分比,不用灯、不用 emoji
-    assert "S1:用户不提你时,m1 在 40% 的回答里提到你(30 次里 12 次);用户直接问起时,本次没测直接问起的题。" in view
-    assert "第二步 · 官网检索(AI 搜索时有没有找到你的官网)" in view  # 四步各一张卡
-    assert "1 个型号里:1 个看不到" in view  # 型号数数,用词不用灯
-    assert "第四步 · 回答提及" in view and "1 个型号里:1 个不够稳定" in view
-    assert "总的来说" in view and "没有任何新判断,也不打分" in view
-    assert "这次测了 2 家 AI 的 2 个型号、1 道题、每题 3 次" in view
+    assert "S1：用户不提你时，m1 在 40% 的回答里提到你（30 次里 12 次）；用户直接问起时，本次没测直接问起的题。" in view
+    assert "第二步 · 官网检索（AI 搜索时有没有找到你的官网）" in view  # 四步各一张卡
+    assert "1 个型号里：1 个看不到" in view  # 型号数数,用词不用灯
+    assert "第四步 · 回答提及" in view and "1 个型号里：1 个不够稳定" in view
+    assert "总的来说" in view and "也不打分" not in view  # 只为解释这段话自己的那句,2026-11-28 删了
+    assert "这次测了 2 家 AI 的 2 个型号，一共 1 道题，每题问 3 次" in view
     assert "你的官网在本次所有回答里一次都没被当参考" in view  # 最高的一格也是 0 次:直说,不写「最高 0 次」
-    assert "第一步 · 官网访问(爬虫能不能进你的网站)" in view  # 夹具没测官网抓取,只有标题与说明
+    assert "第一步 · 官网访问（爬虫能不能进你的网站）" in view  # 夹具没测官网抓取,只有标题与说明
     assert "🔴 较弱" in html and "🟡 不够稳定" in html  # 红绿灯 + 定性词(夹具无 PASS 项)
-    assert "有 1 处检测结果支持这条建议" in html  # s1 卡在引用、s2 卡在检索,各自的建议互不重合
+    assert "有 1 处测量结果支持这条建议" in html  # s1 卡在引用、s2 卡在检索,各自的建议互不重合
     assert html.count('class="rec"') == 5  # s1 引用三条 + s2 搜到两条(第三方内容那条 S6 起归第三方线,D9)
-    assert "用户问这类产品有哪些好的时(品类发现)" in html  # 题型人话
-    assert "官网检索(AI 搜索时有没有找到你的官网)" in html  # 正式用词(口语解释),用户定 2026-10-13
-    assert "本次 30 次回答里,0 次(0%)AI 搜到了你的官网" in html  # 计数在前、百分比跟在后面(用户定 S8)
+    assert "用户问这类产品有哪些好的时（品类发现）" in html  # 题型人话
+    assert "官网检索（AI 搜索时有没有找到你的官网）" in html  # 正式用词(口语解释),用户定 2026-10-13
+    assert "本次 30 次回答里，0 次（0%）AI 搜到了你的官网" in html  # 计数在前、百分比跟在后面(用户定 S8)
     assert "让 AI 搜索时更容易找到你" in html  # 建议用人话版(注册表 plain)
     assert "建议先试" not in html  # 各 AI 详情不再重复列建议:「建议先做的事」已去重并标支持来源
     assert "研究主张原句" in html and "提高语义覆盖" in html  # 原句仍在「为什么这么建议」里
@@ -364,9 +365,9 @@ def test_manual_question_naming_the_brand_is_a_brand_question():
     from engine.models import PromptIntent
 
     brand = BrandSpec(name="始祖鸟", aliases=["Arc'teryx"], domains=["arcteryx.com"])
-    assert manual_intent("始祖鸟的整体口碑和做工质量怎么样?", brand, "zh-CN") is PromptIntent.BRAND_FACT
+    assert manual_intent("始祖鸟的整体口碑和做工质量怎么样？", brand, "zh-CN") is PromptIntent.BRAND_FACT
     assert manual_intent("is ARC'TERYX worth the price?", brand, "en-US") is PromptIntent.BRAND_FACT  # 别名,不分大小写
-    assert manual_intent("预算有限但想一步到位,哪些更值得先买?", brand, "zh-CN") is PromptIntent.CATEGORY_DISCOVERY
+    assert manual_intent("预算有限但想一步到位，哪些更值得先买？", brand, "zh-CN") is PromptIntent.CATEGORY_DISCOVERY
 
 
 def test_preselect_candidates_checks_everything_by_default():
@@ -386,7 +387,7 @@ def test_report_shows_competitor_mentions_with_percentages_and_rings_and_quotes_
     client, job, _ = client_and_job
     html = client.get(f"/jobs/{job.job_id}/report?lang=zh").text
     view = user_view_of(html)
-    assert "竞品提及对比(AI 回答里提到谁更多)" in view and "差 20 个百分点以上才说多或少" in view
+    assert "竞品提及对比（AI 回答里提到谁更多）" in view and "差 20 个百分点以上才说多或少" in view
     assert "12/30" in view and "40%" in view  # 你
     assert "竞品甲" in view and "20/30" in view and "67%" in view and "比你多" in view
     assert "竞品乙" in view and "10/30" in view and "33%" in view and "和你差不多" in view
@@ -394,7 +395,7 @@ def test_report_shows_competitor_mentions_with_percentages_and_rings_and_quotes_
     assert "AI 的原话在页尾" in view
     assert "极光CRM 适合中小团队" in html and "极光CRM 适合中小团队" not in view  # 原话只在折叠区
     assert "<script>alert(1)</script>" not in html and "&lt;script&gt;alert(1)&lt;/script&gt;" in html
-    assert "第 2 次:" in html and "这次没提到你" in html and "这次没有有效回答" in html
+    assert "第 2 次：" in html and "这次没提到你" in html and "这次没有有效回答" in html
     assert f'href="/jobs/{job.job_id}/responses/r1?lang=zh"' in html  # 每条原话链到单条回答页(S8.3)
     en = client.get(f"/jobs/{job.job_id}/report?lang=en").text
     assert "Competitor mentions (who the AI brings up more often)" in en and "more than you" in en
@@ -406,11 +407,11 @@ def test_report_names_ai_as_api_and_model_and_shows_sentiment_tally_with_pie(cli
     client, job, _ = client_and_job
     html = client.get(f"/jobs/{job.job_id}/report?lang=zh").text
     view = user_view_of(html)
-    assert "AI 的名字写成「接口 · 型号」" in view and "S1 · m1" in view
-    assert "回答提及(AI 怎么评价你)" in view
-    assert "提到你的 18 句话里:正面 1(6%)、中性 9(50%)、负面 8(44%)" in view  # 混合 0 不写
+    assert "AI 的名字写成“接口 · 型号”" in view and "S1 · m1" in view
+    assert "回答提及（AI 怎么评价你）" in view
+    assert "提到你的 18 句话里：正面 1（6%）、中性 9（50%）、负面 8（44%）" in view  # 混合 0 不写
     assert html.count('class="pie"') == 1  # 只有 s1 有提到你的句子;s2 没有就不画
-    assert "本次 30 次回答里,0 次(0%)拿你的官网当参考" in view  # 主视图「依据」:计数在前、百分比跟在后面
+    assert "本次 30 次回答里，0 次（0%）拿你的官网当参考" in view  # 主视图「依据」:计数在前、百分比跟在后面
     en = client.get(f"/jobs/{job.job_id}/report?lang=en").text
     # 英文用半角括号(第三轮审核 A21:原来英文页也漏出中文括号)
     assert "Of the 18 sentences that mention you: positive 1 (6%), neutral 9 (50%), negative 8 (44%)" in en
@@ -424,16 +425,17 @@ def test_report_opens_with_a_sampling_note(client_and_job):
     html = client.get(f"/jobs/{job.job_id}/report?lang=zh").text
     view = user_view_of(html)
     assert "这次是怎么测的" in view
-    assert "题目 1 道 · 型号 2 个 · 每题问 3 次 → 共提问 6 次,其中有效回答 5 次" in view
-    assert "另有不用联网搜索的对照 3 次,单独算" in view
-    assert "测试时间:2026-08-24 09:00 UTC+8 至 2026-08-24 09:30 UTC+8" in view  # 当地时间 + 时区(测试当 UTC+8)
-    assert "实际调用的接口和型号:S1 · m1;s2 · m2" in view  # s2 没加载的仪器如实用内部名
-    assert "官网名单:已确认 1 个、待你确认 2 个(名单日期 2026-08-24)" in view
+    assert "我们向 2 个型号问了 1 道题，每题问 3 次，一共提问 6 次，其中有效回答 5 次" in view
+    assert "另有不用联网搜索的对照 3 次，单独算" in view
+    # 当地时间 + 时区(测试当 UTC+8)
+    assert "测试从 2026-08-24 09:00 UTC+8 开始，到 2026-08-24 09:30 UTC+8 结束。" in view
+    assert "实际调用的接口和型号：S1 · m1、s2 · m2" in view  # s2 没加载的仪器如实用内部名
+    assert "2026-08-24 的官网名单里，已确认 1 个，等你确认 2 个。" in view
     assert "方法版本 0.4.26" in view
-    assert html.index("这次是怎么测的") < html.index("这次检测告诉了我们什么")  # 在最前面
+    assert html.index("这次是怎么测的") < html.index("这次测量告诉了我们什么")  # 在最前面
     en = client.get(f"/jobs/{job.job_id}/report?lang=en").text
-    assert "How this was measured" in en and "1 questions · 2 models · each asked 3 times" in en
-    assert "Tested: 2026-08-24 09:00 UTC+8 to 2026-08-24 09:30 UTC+8" in visible_text(en)
+    assert "How this was measured" in en and "We asked 2 models 1 question, 3 times each." in en
+    assert "The test ran from 2026-08-24 09:00 UTC+8 to 2026-08-24 09:30 UTC+8." in visible_text(en)
 
 
 def test_sampling_note_says_what_a_tested_api_leaves_out(client_and_job):
@@ -446,7 +448,8 @@ def test_sampling_note_says_what_a_tested_api_leaves_out(client_and_job):
                    en="Results from A in this run do not include content from B.")]})
     zh = user_view_of(client.get(f"/jobs/{job.job_id}/report?lang=zh").text)
     assert "本次甲家的结果不包含乙站内容。" in zh and "Results from A" not in zh
-    assert zh.index("实际调用的接口和型号") < zh.index("本次甲家的结果不包含乙站内容。") < zh.index("官网名单:已确认")
+    note = zh.index("本次甲家的结果不包含乙站内容。")
+    assert zh.index("实际调用的接口和型号") < note < zh.index("的官网名单里，已确认")
     en = visible_text(client.get(f"/jobs/{job.job_id}/report?lang=en").text)
     assert "Results from A in this run do not include content from B." in en and "本次甲家" not in en
 
@@ -547,7 +550,7 @@ def test_manual_flow_to_confirm_and_launch(client_and_job):
     assert resp.status_code == 303
     confirm_url = resp.headers["location"]
     html = client.get(confirm_url).text
-    assert "问题一?" in html and "确认,开始检测" in html
+    assert "问题一?" in html and "确认，开始测量" in html
 
     resp = client.post(confirm_url, data={
         "prompts_selected": ["0", "1"], "targets_selected": ["s1::m1"], "budget": "1.0", "custom": "",
@@ -609,7 +612,7 @@ def test_confirm_estimate_prefers_measured_history():
                         avg_cost_usd=0.02, avg_latency_ms=15000)
 
     page, est = run([stat(12)])
-    assert "预估按过去实测的平均费用和耗时算:S1" in page
+    assert "预估按过去实测的平均费用和耗时算：S1" in page
     assert est["calls"] == 3  # 1 道题 × 3 次
     assert est["cost_usd"] == pytest.approx(3 * 0.02)
     assert est["minutes"] == pytest.approx((PREP + 3 * 15) / 60)  # 1 条腿:串行
@@ -619,7 +622,7 @@ def test_confirm_estimate_prefers_measured_history():
     assert est["cost_usd"] == pytest.approx(3 * 0.005) and est["minutes"] == pytest.approx((PREP + 3 * 20) / 60)
     # 自己有几次(3–9 次):按这几次的均价,页面写明次数少、可能不太准(2026-11-20);时长仍用兜底(不够 10 次)
     page, est = run([stat(3)])
-    assert "S1 · m1 只实测过几次(不到 10 次),先按这几次的平均费用算,可能不太准。" in page
+    assert "S1 · m1 只实测过几次（不到 10 次），先按这几次的平均费用算，可能不太准。" in page
     assert est["cost_usd"] == pytest.approx(3 * 0.02) and est["minutes"] == pytest.approx((PREP + 3 * 20) / 60)
 
 
@@ -863,7 +866,7 @@ def test_retest_pages_say_everything_was_asked_afresh(client_and_job):
     assert "修好后再测" in report and "全部重新提问" in report and f"/jobs/{job.job_id}/report?lang=zh" in report
     assert not any(token in user_view_of(report) for token in USER_VIEW_FORBIDDEN)
     parent = client.get(f"/jobs/{job.job_id}/report?lang=zh").text
-    assert "修好后再测(全部重新提问)" in parent and "这一单已经再测过" in parent
+    assert "修好后再测（全部重新提问）" in parent and "这次测量已经再测过" in parent
     assert f"/jobs/{retest.job_id}/report?lang=zh" in parent
     page = visible_text(client.get(f"/jobs/{retest.job_id}?lang=zh").text)
     assert "修好后再测" in page and "没有用缓存" in page and not any(token in page for token in UI_FORBIDDEN)
@@ -901,7 +904,7 @@ def test_retest_swaps_a_model_no_longer_on_the_list_and_says_so(monkeypatch):
     client = TestClient(app)
 
     parent = client.get(f"/jobs/{job.job_id}/report?lang=zh").text  # 再测按钮在报告末尾
-    assert "这一单测过的 S1 · m1 已经不在型号清单里,再测时会换成这家同一档现在的型号" in parent
+    assert "这次测量用过的 S1 · m1 已经不在型号清单里。再测时会换成这家同一档现在的型号" in parent
 
     resp = client.post(f"/jobs/{job.job_id}/retest?lang=zh", follow_redirects=False)
     new = registry.get(resp.headers["location"].removeprefix("/jobs/").split("?")[0])
@@ -912,7 +915,7 @@ def test_retest_swaps_a_model_no_longer_on_the_list_and_says_so(monkeypatch):
     old_snapshot = {k: v for k, v in job.to_snapshot().items() if k != "model_swaps"}  # 11-13 之前的快照没有这一项
     assert DiagnosisJob.from_snapshot(old_snapshot).model_swaps == []
 
-    line = "S1 · m1 已经不在型号清单里,这次换成 S1 · m-new;这家前后两单的结果不能直接对照。"
+    line = "S1 · m1 已经不在型号清单里，这次换成 S1 · m-new。这家前后两次的结果不能直接对照。"
     page = visible_text(client.get(f"/jobs/{new.job_id}?lang=zh").text)
     assert line in page and "型号除了下面写明换掉的也相同" in page and not any(t in page for t in UI_FORBIDDEN)
     new.state, new.phase = JobState.DONE, "phase_done"
@@ -921,7 +924,7 @@ def test_retest_swaps_a_model_no_longer_on_the_list_and_says_so(monkeypatch):
     report = client.get(f"/jobs/{new.job_id}/report?lang=zh").text
     assert line in report and not any(token in user_view_of(report) for token in USER_VIEW_FORBIDDEN)
     english = client.get(f"/jobs/{new.job_id}/report?lang=en").text
-    assert "S1 · m1 is no longer on the model list, so this check used S1 · m-new instead" in english
+    assert "S1 · m1 is no longer on the model list, so this measurement used S1 · m-new." in english
     ctx = app.state.ctx
     summary = summarize(new.class_reports, ctx.target_name, ctx.api_name)
     assert "- " + line in _summary_md(new, "zh", ctx.target_name, summary, [])
@@ -1082,10 +1085,10 @@ def test_report_lists_how_the_ais_write_the_name(client_and_job):
     """S9.2b(用户定):报告末尾列 AI 回答里最常见的写法,按次数,标出还没登记的。"""
     client, job, _ = client_and_job
     html = client.get(f"/jobs/{job.job_id}/report?lang=zh").text
-    assert "AI 回答里写你的名字,最常见的几种写法" in html
-    assert "以下是 AI 回答里出现过的、你的品牌最常见的别名" in html
+    assert "AI 回答里写你的名字，最常见的几种写法" in html
+    assert "下面是 AI 回答里出现过的你的品牌写法" in html
     assert "<td>极光CRM</td><td>12</td><td>已登记</td>" in html
-    assert "<td>auroracrms</td><td>3</td><td>还没登记,下次可加进别名</td>" in html
+    assert "<td>auroracrms</td><td>3</td><td>还没登记，下次可以加进别名</td>" in html
     en = client.get(f"/jobs/{job.job_id}/report?lang=en").text
     assert "How the AIs write your name" in en and "not registered" in en
     restored = DiagnosisJob.from_snapshot(job.to_snapshot())
@@ -1096,11 +1099,11 @@ def test_report_lists_how_the_ais_write_the_name(client_and_job):
 def test_legs_that_stopped_early_are_explained_on_job_page_and_report(client_and_job):
     """S10.2(用户定「熔断要说清原因」):哪条腿提前停了、几次里几次没拿到回答、按码分组、平台原话、下一步;链到错误码说明。"""
     client, job, _ = client_and_job
-    expected = ("s2 的 m2 提前停了:失败太多。 12 次尝试里 5 次没拿到有效回答——"
-                "3 次限流(平台要求放慢)、2 次拒答或空回答。 "
-                "最后一条平台原话:429 Too Many Requests "
-                "先看任务页的失败明细是哪一类:限流就调低并发或换时段;接口错误就等平台恢复;key / 型号停用就换。"
-                "问题过去后点「接着跑」只补空槽位,已花的钱不重花。")
+    expected = ("s2 的 m2 提前停了：失败太多。 12 次尝试里 5 次没拿到有效回答："
+                "3 次限流（平台要求放慢）、2 次拒答或空回答。 "
+                "最后一条平台原话：429 Too Many Requests "
+                "先看任务页的失败明细是哪一类：限流就调低并发或换时段；接口错误就等平台恢复；key / 型号停用就换。"
+                "问题过去后点“接着跑”只补空槽位，已花的钱不重花。")
     report = client.get(f"/jobs/{job.job_id}/report?lang=zh").text
     assert "提前停的型号" in report and expected in report and "#FAILURE_RATE_EXCEEDED" in report
     assert "s1 的 m1" not in report.split("提前停的型号")[1].split("</div>")[0]  # 问完的那条不列
@@ -1128,7 +1131,7 @@ def test_partial_job_can_resume_to_fill_gaps_and_raise_the_cap(monkeypatch):
     home = client.get("/?lang=zh").text
     assert "接着跑（只补没问完的）" in home and "看报告" in home
     report = client.get(f"/jobs/{job.job_id}/report?lang=zh").text
-    assert "· m2 <span class=\"muted\">(提前停,没问完)</span>" in report and "· m1 <span" not in report
+    assert "· m2 <span class=\"muted\">（提前停，没问完）</span>" in report and "· m1 <span" not in report
     before = job.fingerprint
     resp = client.post(f"/jobs/{job.job_id}/resume?lang=zh", data={"budget": "5.0"}, follow_redirects=False)
     assert resp.status_code == 303 and runs == [False]  # 补缺口,不是只重算
@@ -1164,7 +1167,7 @@ def test_drafting_account_problem_sends_the_user_back_home_with_the_credit_sente
                        follow_redirects=False)
     assert resp.status_code == 303 and "error=ACCOUNT_CREDIT" in resp.headers["location"]
     page = client.get(resp.headers["location"]).text
-    assert "S1(型号 m1)的 API 账户额度不足、欠费或到了花费上限" in page and "Your credit balance is too low" in page
+    assert "S1（型号 m1）的 API 账户额度不足、欠费或到了花费上限" in page and "Your credit balance is too low" in page
 
 
 def test_main_view_does_not_claim_it_can_describe_you_when_answers_mostly_failed():
@@ -1248,7 +1251,7 @@ def test_confirm_page_says_page_checking_comes_on_top_of_the_estimate(client_and
     client, job, _ = client_and_job
     job.state = JobState.DRAFT
     zh = visible_text(client.get(f"/jobs/{job.job_id}/confirm?lang=zh").text)
-    assert f"最多再 {BUDGET_S // 60} 分钟" in zh and "含提问前的准备" in zh
+    assert f"最多再要 {BUDGET_S // 60} 分钟" in zh and "包含提问前的准备" in zh
     en = visible_text(client.get(f"/jobs/{job.job_id}/confirm?lang=en").text)
     assert f"up to {BUDGET_S // 60} more minutes" in en
 
@@ -1258,8 +1261,8 @@ def test_step_two_cell_says_how_many_answers_did_not_search(client_and_job):
     别人的文章都影响不了(任务列表第四节,用户 2026-11-17 定稿)。夹具 s2 在 30 次里搜了 25 次。"""
     client, job, _ = client_and_job
     zh = user_view_of(client.get(f"/jobs/{job.job_id}/report?lang=zh").text)
-    assert ("本次 30 次回答里,0 次(0%)AI 搜到了你的官网;其中 5 次 AI 没搜、凭记忆回答:"
-            "这几次你的官网和别人写你的文章都影响不了,只看 AI 记忆里有没有你") in zh
+    assert ("本次 30 次回答里，0 次（0%）AI 搜到了你的官网；其中 5 次 AI 没搜、凭记忆回答："
+            "这几次你的官网和别人写你的文章都影响不了，只看 AI 记忆里有没有你") in zh
     assert zh.count("凭记忆回答") == 1  # 只在有没搜的那一格(s1 不公开搜索结果,写的是看不到)
     en = user_view_of(client.get(f"/jobs/{job.job_id}/report?lang=en").text)
     assert ("In 0 of 30 answers this time (0%), the AI's search turned up your site; in 5 of them the AI did not "
@@ -1273,4 +1276,22 @@ def test_step_two_cell_adds_nothing_when_every_answer_searched():
 
     finding = diagnose_generative_retrieval(make_metric(6, 30), [2], None, None, rate(30, 30))
     text = render_msg(_cell(finding, "genret.presence").text, "zh", "plain")
-    assert text == "本次 30 次回答里,6 次(20%)AI 搜到了你的官网"
+    assert text == "本次 30 次回答里，6 次（20%）AI 搜到了你的官网"
+
+
+def test_wrap_up_says_all_models_when_every_one_can_describe_you():
+    """末尾那段话:说得准的型号全都能介绍你时写"都能",不写"5 个型号里 5 个";只测了一个型号时不数数。"""
+    from report.narrative import wrap_up_text
+    from report.summary import WrapUp
+
+    def wrap(ok: int, total: int) -> WrapUp:
+        return WrapUp(n_apis=1, n_models=total, n_prompts=1, prompted_ok=ok, prompted_total=total, prompted_unsure=0,
+                      unprompted=None, best_unprompted=None, best_own_citation=None, best_third_citation=None,
+                      access=None)
+
+    assert "用户直接问起你时，5 个型号都能介绍你。" in wrap_up_text(wrap(5, 5), "zh", 3, None)
+    assert "all 5 models can describe you." in wrap_up_text(wrap(5, 5), "en", 3, None)
+    assert "用户直接问起你时，5 个型号里 3 个能介绍你。" in wrap_up_text(wrap(3, 5), "zh", 3, None)
+    assert "3 of 5 models can describe you." in wrap_up_text(wrap(3, 5), "en", 3, None)
+    assert "用户直接问起你时，这个型号能介绍你。" in wrap_up_text(wrap(1, 1), "zh", 3, None)
+    assert "the model can describe you." in wrap_up_text(wrap(1, 1), "en", 3, None)

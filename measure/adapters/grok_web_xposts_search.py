@@ -46,11 +46,11 @@ _X_PRICE_TABLE: dict[str, dict[str, float]] = {
 _X_MEASURED_USD_PER_CALL = {"grok-4.5": 0.23, "grok-4.7": 0.38}
 
 # 确认页 Grok 下面那个勾选框旁边的话(句子是 Claude 拟的)
-_X_LABEL = MethodNote(zh="也搜 X 上的帖子(搜不搜由 Grok 自己定;搜了会更贵)",
+_X_LABEL = MethodNote(zh="也搜 X 上的帖子（搜不搜由 Grok 自己定；搜了会更贵）",
                       en="Also search posts on X (Grok decides whether to; it costs more when it does)")
 # 报告「这次是怎么测的」里的一句(句子是 Claude 拟的):这一单开了 X,以及看得到什么
 _X_ON_NOTE = MethodNote(
-    zh="本次 Grok 开了 X 帖子搜索:搜不搜 X 由它自己定;它搜到了哪些帖子看不到,只看得到回答里标了出处的帖子。",
+    zh="本次 Grok 开了 X 帖子搜索：搜不搜 X 由它自己定；它搜到了哪些帖子看不到，只看得到回答里标了出处的帖子。",
     en="X post search was turned on for Grok in this run: Grok decides whether to search X. Which posts it found "
        "cannot be observed; only the posts it marks as sources in the answer can.",
 )

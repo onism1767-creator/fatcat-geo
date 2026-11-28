@@ -100,7 +100,7 @@ def test_three_choices_settle_the_category_then_draft_and_go_to_confirm():
         assert resp.status_code == 303 and resp.headers["location"].endswith("/confirm?lang=zh"), choice
         assert job.category == expected and job.pending_draft is None, choice
         assert [c.text for c in job.candidates] == ["问题一?"]  # 手填的题等到品类定了才登记
-        assert f"品类:{expected}" in client.get(resp.headers["location"]).text
+        assert f"品类：{expected}" in client.get(resp.headers["location"]).text
         # 定过了:品类页不再出现
         again = client.get(f"/jobs/{job.job_id}/category?lang=zh", follow_redirects=False)
         assert again.headers["location"].endswith("/confirm?lang=zh")

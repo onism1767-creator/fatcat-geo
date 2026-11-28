@@ -90,9 +90,10 @@ def test_representation_evidence_lists_competitor_mentions_in_both_registers():
     finding = diagnose_representation(PromptIntent.CATEGORY_DISCOVERY, m.mention, {}, competitors=m.competitor_mentions)
     lines = [line for line in finding.evidence_lines if line.code.startswith("mention.compare.")]
     assert [line.code for line in lines] == ["mention.compare.more", "mention.compare.close"]
-    assert render_msg(lines[0], "zh") == "回答里提到竞品 Beta CRM:3/5 = 60%,比提到你多 20 个百分点以上"
-    assert render_msg(lines[1], "zh") == "回答里提到竞品 Gamma:2/5 = 40%,与提到你的次数相差不足 20 个百分点,分不出多少"
-    assert render_msg(lines[0], "zh", "plain") == "5 次回答里提到 Beta CRM 3 次(60%),比你多"
-    assert render_msg(lines[1], "en", "plain") == "Gamma came up in 2 of 5 answers (40%) — about the same as you"
+    assert render_msg(lines[0], "zh") == "回答里提到竞品 Beta CRM：3/5 = 60%，比提到你多 20 个百分点以上"
+    assert render_msg(lines[1], "zh") == (
+        "回答里提到竞品 Gamma：2/5 = 40%，与提到你的次数相差不足 20 个百分点，分不出多少")
+    assert render_msg(lines[0], "zh", "plain") == "5 次回答里提到 Beta CRM 3 次（60%），比你多"
+    assert render_msg(lines[1], "en", "plain") == "Gamma came up in 2 of 5 answers (40%), about the same as you"
     without = diagnose_representation(PromptIntent.CATEGORY_DISCOVERY, m.mention, {})
     assert not any(line.code.startswith("mention.compare.") for line in without.evidence_lines)

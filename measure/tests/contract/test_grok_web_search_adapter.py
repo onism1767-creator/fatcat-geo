@@ -407,7 +407,7 @@ def test_model_list_flags_and_the_helper_that_only_answers_closed_book():
         "本次 Grok 的结果不包含 X 内容。", "Grok's results in this run do not include content from X.", [])
     # 单个型号的状况(用户 2026-11-18):只在测了 grok-4.7 的单上写——它通常不标出处,引用看不到
     assert only_47.models == ["grok-4.7"]
-    assert only_47.zh == "Grok 4.7 的回答通常不标出处,它引用了哪些网页看不到(不是 0);它搜到了哪些网页照常统计。"
+    assert only_47.zh == "Grok 4.7 的回答通常不标出处，它引用了哪些网页看不到（不是 0）；它搜到了哪些网页照常统计。"
     assert only_47.en.startswith("Grok 4.7 usually does not mark its sources in the answer")
 
     route = respx.post(RESP_URL).mock(return_value=httpx.Response(200, json=golden("success_no_search.json")))

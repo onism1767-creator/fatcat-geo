@@ -25,15 +25,16 @@ def test_third_party_step_lights_and_lists_unobservable_reasons():
     assert finding.line is Line.THIRD_PARTY and finding.status is StageStatus.FAIL
     assert _zh(finding.headline, "plain") == "它基本不拿别人提到你的文章当参考"
     lines = [_zh(line) for line in finding.evidence_lines]
-    assert lines[0].startswith("第三方引用率:2/12 = 17%")
-    assert "其中标题或首段就出现品牌:1/2" in lines[1]
+    assert lines[0].startswith("第三方引用率：2/12 = 17%")
+    assert "其中标题或首段就出现品牌：1/2" in lines[1]
     assert "看不到的网页 6 条" in lines[2] and "站点不允许抓取 2、被拦截 3、没来得及开 1" in lines[2]
-    assert _zh(finding.evidence_lines[0], "plain") == "本次 12 次回答里,2 次(17%)拿别人提到你的文章当参考(和官网分开算)"
+    assert _zh(finding.evidence_lines[0], "plain") == (
+        "本次 12 次回答里，2 次（17%）拿别人提到你的文章当参考（和官网分开算）")
     summarized = diagnose_third_party(Stage.CITATION, make_metric(2, 12), None, {},
                                       summary_only={"meta": 3, "oembed": 1})
     summary_line = _zh(summarized.evidence_lines[1])
     assert "4 条第三方网页只拿到摘要" in summary_line
-    assert "网页自带的标题 + 简介 3、平台嵌入接口给的标题(配置该平台的接口后可核对正文) 1" in summary_line
+    assert "网页自带的标题 + 简介 3、平台嵌入接口给的标题（配置该平台的接口后可核对正文） 1" in summary_line
     from engine.aggregate import ArchiveTally
 
     tally = ArchiveTally(pages=3, mentioning=2, oldest="2025-01-02", newest="2025-06-30")
@@ -42,7 +43,7 @@ def test_third_party_step_lights_and_lists_unobservable_reasons():
     assert "3 条现在打不开" in archive_line and "2025-01-02–2025-06-30" in archive_line
     assert "其中 2 条写到你" in archive_line and "没进上面的比例" in archive_line
     assert _zh(with_archive.evidence_lines[1], "plain") == (
-        "另有 3 篇文章现在打不开,只看到 2025-01-02 到 2025-06-30 的存档,其中 2 篇提到你(没算进上面的数)")
+        "另有 3 篇文章现在打不开，只看到 2025-01-02 到 2025-06-30 的存档，其中 2 篇提到你（没算进上面的数）")
     unobservable = diagnose_third_party(Stage.RETRIEVAL, None, None, {"NOT_ATTEMPTED": 4})
     assert unobservable.status is StageStatus.NOT_OBSERVABLE and len(unobservable.evidence_lines) == 1
 

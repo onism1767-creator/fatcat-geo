@@ -96,5 +96,5 @@ def test_verdict_sentences_end_properly_in_both_languages():
     v = SurfaceVerdict(surface="s", model="m", code="verdict.known_recommends_cites",
                        missing=["verdict.missing.probe"], third_party_code="verdict.thirdparty.often")
     zh, en = verdict_text(v, "X", "zh"), verdict_text(v, "X", "en")
-    assert "。它常常" in zh and zh.count("。") >= 2 and "。(其中:" in zh
+    assert "。它常常" in zh and zh.count("。") >= 2 and "。（其中：" in zh
     assert ". It often" in en and " (note: " in en

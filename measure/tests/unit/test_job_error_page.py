@@ -47,7 +47,7 @@ def _page(job: DiagnosisJob, lang: str) -> str:
 
 def test_credit_and_auth_problems_get_their_own_sentence_in_both_languages():
     credit_zh = _page(_failed_job("ACCOUNT_CREDIT"), "zh")
-    assert "S1(型号 m1)" in credit_zh and "额度不足" in credit_zh and "充值" in credit_zh
+    assert "S1（型号 m1）" in credit_zh and "额度不足" in credit_zh and "充值" in credit_zh
     assert "Your credit balance is too low" in credit_zh and "AccountProblem" not in credit_zh
     auth_zh = _page(_failed_job("ACCOUNT_AUTH"), "zh")
     assert "key 无效或没有使用权限" in auth_zh and "换好后" in auth_zh and "充值" not in auth_zh
