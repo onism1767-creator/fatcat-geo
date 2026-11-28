@@ -52,8 +52,8 @@ WORDS: dict[str, dict[str, str]] = {
                          "chapter 2 lists both.",
         "c8_toast_refs": "Step 2, Step 3 and Step 4 in the cards are chapters 3, 4 and 5 of this report. “Site retrieval” "
                          "and “Site citation” are the “Your own site” column in those chapters, and “Third-party "
-                         "citation” is the “Other people's pages about you” column. “On the right” and “How this was "
-                         "tested” are on the measurement tool's own report page.",
+                         "citation” is the “Other people's pages about you” column. “On the right” and “Evidence & "
+                         "methods” are on the measurement tool's own report page.",
         "c2_pages_ok": "The robots meta tags on the {n} page{n_s} read from the site have no problems.",
         "c2_toast_refs": "“The checks below” in the sentence above are on the measurement tool's own report page.",
         "c2_toast_refs_if": "the checks below",  # 那句话里有这几个字才标这一句
