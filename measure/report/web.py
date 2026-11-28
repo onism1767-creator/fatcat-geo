@@ -169,8 +169,29 @@ def ctx_of(request: Request) -> WebContext:
     return request.app.state.ctx
 
 
+LANG_COOKIE = "fatcat_lang"  # 统一入口用同一个名字:cookie 只认主机名不认端口,在那边选的语言这边也认
+
+
+def browser_lang(header: str | None) -> str:
+    """浏览器最想要的语言是中文就给中文,其余给英文。"""
+    best, best_q = "", -1.0
+    for part in (header or "").split(","):
+        tag, _, param = part.partition(";")
+        param = param.strip()
+        try:
+            q = float(param[2:]) if param.startswith("q=") else 1.0
+        except ValueError:
+            q = 0.0
+        if tag.strip() and q > best_q:
+            best, best_q = tag.strip().lower(), q
+    return "zh" if best.startswith("zh") else "en"
+
+
 def lang_of(request: Request) -> str:
-    return resolve_lang(request.query_params.get("lang"))
+    """界面语言(产品文档 D49,取代 D16 的「默认英文」):地址里写明的最先;没有就用上次选的;
+    再没有,第一次打开看浏览器的语言。与测量语境 locale 无关。"""
+    chosen = request.query_params.get("lang") or request.cookies.get(LANG_COOKIE)
+    return resolve_lang(chosen) if chosen else browser_lang(request.headers.get("accept-language"))
 
 
 def error_text(request: Request, code: str, **params: str) -> str:
