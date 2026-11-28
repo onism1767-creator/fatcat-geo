@@ -30,7 +30,7 @@ entries:
       en: "Allow AI search crawlers in your robots.txt, since AI search cannot reach your site without it"
     verify:
       zh: "改完后再测一次，看“官网抓取情况”有没有变成 🟢。真正的确认，要看网站后台或日志里官方 AI 爬虫有没有访问成功。"
-      en: "Re-test and see whether “Site crawlability” turns 🟢. The real confirmation is whether official AI crawlers succeed in your server logs."
+      en: "Re-test and see whether “Site crawlability” turns 🟢. To confirm it, check your server logs for successful visits from official AI crawlers."
     evidence_level: A
     sources:
       zh: [各平台官方爬虫文档]
@@ -83,7 +83,7 @@ entries:
       en: Verify real crawlers by official IP ranges at the CDN/WAF instead of blanket UA blocking
     plain:
       zh: "让网站的安全系统（CDN、防火墙）按官方 IP 名单放行真实的 AI 爬虫，而不是一刀切拦掉所有机器人"
-      en: "Have your CDN / firewall admit real AI crawlers by their official IP lists instead of blocking every bot"
+      en: "Have your CDN or firewall admit real AI crawlers by their official IP lists instead of blocking every bot"
     verify:
       zh: "在 CDN 后台确认官方爬虫的访问不再被拦，然后再测一次，看“官网抓取情况”。"
       en: "Confirm in the CDN console that official crawlers are no longer blocked, then re-test and look at “Site crawlability”."
@@ -111,7 +111,7 @@ entries:
       en: Serve key content via server-side rendering / prerendering rather than client-side JS
     plain:
       zh: "把关键内容直接放在网页 HTML 里，不要只靠浏览器脚本加载，因为多数 AI 爬虫不运行脚本"
-      en: "Put key content directly in the page HTML rather than loading it with browser scripts, because most AI crawlers do not run scripts"
+      en: "Put key content in the page HTML itself rather than loading it with browser scripts, because most AI crawlers do not run scripts"
     verify:
       zh: "用不运行脚本的方式打开页面（比如查看网页源代码），确认正文在里面。然后再测一次，看“官网抓取情况”。"
       en: "Open the page without scripts (for example, view the page source) and confirm the text is there. Then re-test and look at “Site crawlability”."
@@ -142,7 +142,7 @@ entries:
       en: "Provide a sitemap and canonical links; this may help AI index your pages more completely"
     verify:
       zh: "提交两周后再测一次。这一项只是提示，变化不一定看得出来。"
-      en: "Re-test two weeks after submitting. This item is informational, and a change may not be visible."
+      en: "Re-test two weeks after submitting. This item is only a hint, and you may not see a change."
     evidence_level: D
     sources:
       zh: [传统搜索引擎收录实践的描述性外推]
@@ -167,7 +167,7 @@ entries:
       en: Aligning structural signals (title/headings/schema) with the target need may help survival at the retrieval stage
     plain:
       zh: "让页面标题、小标题和结构化标记直接说明这页回答的是什么问题，可能让 AI 搜索时更容易把它挑出来，这一点还没被证明"
-      en: "Make page titles, headings and structured markup say plainly which question the page answers. This may make it easier for AI search to pick the page out, but that is not proven"
+      en: "Make page titles, headings and structured markup say which question the page answers. This may help AI search pick the page out, but that is not proven"
     verify:
       zh: "改完后等 2 到 4 周，用同一批问题再测一次，看第二步“官网检索”这一格有没有从 🔴 变成 🟡 或 🟢。一次只改一件事再测，才知道是哪一件起了作用。"
       en: "Wait 2 to 4 weeks, re-test with the same questions and see whether the “Site retrieval” cell in Step 2 moves from 🔴 to 🟡 or 🟢. Change one thing at a time so you know what worked."
@@ -194,7 +194,7 @@ entries:
       en: Creating dedicated pages that directly answer the target need (better semantic coverage) may improve candidate entry
     plain:
       zh: "为用户真正会问的问题写专门的页面、直接作答，可能让 AI 搜索时更容易找到你，这一点还没被证明"
-      en: "Write dedicated pages that directly answer the questions users actually ask. This may make AI search more likely to find you, but that is not proven"
+      en: "Write dedicated pages that answer the questions users ask. This may help AI search find you, but that is not proven"
     verify:
       zh: "新页面上线 2 到 4 周后，用同一批问题再测一次，看第二步“官网检索”这一格有没有变好。"
       en: "Wait 2 to 4 weeks after the new pages go live, then re-test with the same questions and see whether the “Site retrieval” cell in Step 2 improves."
@@ -277,7 +277,7 @@ entries:
       en: Providing clear, directly quotable conclusion/definition sentences may increase citation probability
     plain:
       zh: "把结论写成清楚、可以直接引用的句子，可能让 AI 更愿意引用你"
-      en: "Write conclusions as clear sentences that can be quoted directly; AI may be more willing to cite you"
+      en: "Write conclusions as clear, quotable sentences; AI may be more willing to cite you"
     verify:
       zh: "改完后等 2 到 4 周，用同一批问题再测一次，看第三步“官网引用”这一格有没有变好。"
       en: "Wait 2 to 4 weeks, re-test with the same questions and see whether the “Site citation” cell in Step 3 improves."
@@ -304,7 +304,7 @@ entries:
       en: Organizing content as FAQs may help citation selection when the need intent is question-answering
     plain:
       zh: "当用户的问题本身就是问答式时，把内容整理成问答形式，可能更容易被 AI 选作来源"
-      en: "When users' questions are Q&A-style, organizing content as Q&A may make it more likely to be picked as a source"
+      en: "When users ask in question-and-answer form, organize your content the same way; AI may pick it as a source more often"
     verify:
       zh: "改完后等 2 到 4 周，用同一批问答式的问题再测一次，看第三步“官网引用”这一格有没有变好。"
       en: "Wait 2 to 4 weeks, re-test with the same Q&A-style questions and see whether the “Site citation” cell in Step 3 improves."
@@ -359,7 +359,7 @@ entries:
       en: Correcting outdated/incorrect information in highly-cited third-party sources may reduce AI misdescriptions of the brand
     plain:
       zh: "找到 AI 常引用的第三方页面里过时或错误的信息，请对方更正，可能减少 AI 说错你，这一点还没被证明"
-      en: "Find outdated or wrong information about you on the third-party pages AI cites most, and ask them to correct it. This may reduce AI misdescribing you, but that is not proven"
+      en: "Find outdated or wrong information about you on the third-party pages AI cites most, and ask their owners to correct it. This may cut down on AI getting you wrong, but that is not proven"
     verify:
       zh: "对方更正后等 2 到 4 周再测一次，看 AI 的介绍里还有没有那条错误说法。"
       en: "Wait 2 to 4 weeks after the source corrects it, then re-test and check whether the wrong statement still appears in the AI's description."
@@ -389,7 +389,7 @@ entries:
       zh: "被引用的网页几乎都来自 AI 自己检索到并排在前面的那一小撮；让 AI 回答这类问题时已经在引用的第三方网页也写到你，可能比另找新文章更容易让“别人提到你的文章”被当参考"
       en: Cited pages come almost entirely from the small set the engine itself retrieves and ranks near the top; getting mentioned in the third-party pages the AI already cites for these questions may earn third-party citations more readily than seeking fresh coverage elsewhere
     plain:
-      zh: "看看 AI 回答这类问题时已经在引用哪些别人写的文章（报告“检测依据与方法”里，每家 AI 的第三方线下面列了它引用过、但没写到你的别人的文章），争取让那些文章也写到你"
+      zh: "看看 AI 回答这类问题时已经在引用哪些别人写的文章（名单在报告“检测依据与方法”里每家 AI 的第三方线下面，列的是它引用过、但没写到你的文章），争取让那些文章也写到你"
       en: "See which third-party articles the AI already cites for these questions (each AI's third-party section in “Evidence & methods” lists the articles it cited that don't mention you) and get those articles to mention you too"
     verify:
       zh: "对方加上你之后等 2 到 4 周，用同一批题、同一型号再测一次，看第三步“第三方引用”这一格有没有从 🔴 变成 🟡 或 🟢。另留一批没去争取的题做对照，一次只改一件事。"
@@ -446,8 +446,8 @@ entries:
       zh: "AI 选来源时看的是站点身份：它更常引用自己“认得”的媒体与评测站，通稿站与付费软文几乎不被引；被这类站点写到，可能比被不知名站点写到更容易让“别人提到你的文章”被当参考。“认得”不等于流量大或权重高"
       en: "Engines choose sources by site identity: they cite publishers the model already recognizes far more often, while PR-wire and paid advertorial pages are almost never cited; coverage on such outlets may earn third-party citations more readily than coverage on obscure sites. “Recognized” is not the same as high-traffic or high-authority"
     plain:
-      zh: "被 AI 在你这个行业本来就常引用的媒体、评测站写到，可能比发通稿或被不知名站点写到更容易被当参考，这一点还没被证明；哪些站算“常引用”，看报告“检测依据与方法”里每家 AI 的第三方线下面那份名单（它引用过、但没写到你的别人的文章），不要用网站权重猜"
-      en: "Coverage on the media and review sites the AI already cites in your industry may be more likely to be used as a source than press releases or obscure sites, but that is not proven. Which sites count comes from the list in each AI's third-party section of “Evidence & methods” (the articles it cited that don't mention you), not from a guess at domain authority"
+      zh: "被 AI 在你这个行业本来就常引用的媒体、评测站写到，可能比发通稿或被不知名站点写到更容易被当参考，这一点还没被证明；哪些站算“常引用”，看报告“检测依据与方法”里每家 AI 的第三方线下面那份名单（它引用过、但没写到你的文章），不要用网站权重猜"
+      en: "Get covered by the media and review sites the AI already cites in your industry. AI may use that coverage as a source more often than press releases or little-known sites, but that is not proven. To see which sites count, read the list in each AI's third-party section of “Evidence & methods” (the articles it cited that don't mention you); do not guess from domain authority"
     verify:
       zh: "报道发布 2 到 4 周后，用同一批题、同一型号再测一次，看第三步“第三方引用”这一格有没有变好，以及那家站有没有出现在 AI 的来源里。另留一批没动的题做对照。"
       en: "Wait 2 to 4 weeks after the coverage is published, then re-test the same questions on the same model. Watch whether the “Third-party citation” cell in Step 3 improves and whether that outlet appears among the AI's sources. Keep untouched questions as a control."
@@ -476,7 +476,7 @@ entries:
       en: Having a genuine, active profile on the third-party review platforms the AI cites (G2 / Capterra for software, Trustpilot / Yelp for consumer and local services, depending on the industry) correlates with third-party citations; neither direction nor size has been tested with a control
     plain:
       zh: "在你这个行业 AI 常引用的评价平台上有真实、活跃的页面（有真实用户的评价），可能更容易被 AI 当参考；这只是相关，不是证明"
-      en: "Having a genuine, active page with real customer reviews on the review platforms the AI cites in your industry may make it more likely to be used as a source; this is a correlation, not proof"
+      en: "Keep an active page with real customer reviews on the review platforms the AI cites in your industry; AI may use it as a source more often. This is a correlation, not proof"
     verify:
       zh: "档案建好、有真实评价后等 4 到 8 周，用同一批题、同一型号再测一次，看第三步“第三方引用”这一格有没有变好，以及那个平台有没有出现在 AI 的来源里。另留一批没动的题做对照。"
       en: "Wait 4 to 8 weeks after the profile is live with genuine reviews, then re-test the same questions on the same model. Watch whether the “Third-party citation” cell in Step 3 improves and whether that platform appears among the AI's sources. Keep untouched questions as a control."
