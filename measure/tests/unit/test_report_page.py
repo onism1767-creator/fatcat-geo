@@ -256,7 +256,7 @@ def test_user_view_leads_with_plain_language(client_and_job):
     assert "让 AI 搜索时更容易找到你" in html  # 建议用人话版(注册表 plain)
     assert "建议先试" not in html  # 各 AI 详情不再重复列建议:「建议先做的事」已去重并标支持来源
     assert "研究主张原句" in html and "提高语义覆盖" in html  # 原句仍在「为什么这么建议」里
-    assert "做完之后怎么检查效果" in html and "这一格有没有从 🔴 变 🟡 或 🟢" in html  # v0.4.17 两列
+    assert "做完之后怎么检查效果" in html and "这一格有没有从 🔴 变成 🟡 或 🟢" in html  # v0.4.17 两列
 
 
 USER_VIEW_FORBIDDEN_EN = (  # 英文主视图同样不得出现引擎内部语言(D16:人话规则两种语言都守;S8.6)

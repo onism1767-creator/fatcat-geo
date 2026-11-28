@@ -276,15 +276,42 @@ def test_both_languages_have_the_same_ui_keys():
 
 
 def test_cells_named_in_how_to_check_texts_exist_on_the_page():
-    """实验卡「怎么验证」点名的格子(中文「」、英文“”括起来的)必须是页面上真有的列名 / 标题 / 题型名,完整或到括号为止
-    (第二轮审核 B20:原来写的「AI 有没有引用你的官网」页面上没有,用户找不到该看哪一格)。"""
+    """实验卡「怎么验证」点名的格子(中英文都用“”括起来)必须是页面上真有的列名 / 标题 / 题型名,完整或到括号为止
+    (第二轮审核 B20:原来写的「AI 有没有引用你的官网」页面上没有,用户找不到该看哪一格)。
+    卡片标题里指路用的那个章节名也一样(2026-11-28:英文卡片一直写着 'How this was tested',英文页上那一节叫
+    Evidence & methods,读者按名字找不到)。"""
     from diagnosis.recommender import load_evidence_registry
     from report.i18n import INTENT_LABELS, MESSAGES
 
-    quote = {"zh": r"「([^」]+)」", "en": r"“([^”]+)”"}
+    quote = r"“([^”]+)”"
+    registry = load_evidence_registry()
     for lang in ("zh", "en"):
         labels = [str(v) for v in MESSAGES[lang].values()] + list(INTENT_LABELS[lang].values())
-        for entry in load_evidence_registry():
-            for named in re.findall(quote[lang], entry.verify[lang]):
+        named_in_verify = 0
+        for entry in registry:
+            for named in re.findall(quote, entry.verify[lang]):
+                named_in_verify += 1
                 assert any(label == named or re.match(re.escape(named) + r"\s*[(（]", label) for label in labels), \
                     (lang, entry.id, named)
+        assert named_in_verify >= 10, lang  # 引号换了写法、这条检查就空转:至少点到 10 处才算数
+        section = f"“{MESSAGES[lang]['sec5_title']}”"
+        pointing = [e.id for e in registry if section in e.plain[lang]]
+        assert pointing == ["EVIDENCE_THIRDPARTY_CITED_PAGE_GAP_V1", "EVIDENCE_THIRDPARTY_PUBLISHER_V1"], \
+            (lang, pointing)
+
+
+def test_registry_chinese_texts_use_full_width_punctuation():
+    """证据表里显示给人看的中文:全角标点、“”,不用「」和破折号(用户 2026-11-27 定的写法,11-28 定证据表也照办)。
+    来源名里的斜杠(Peec / Wix)和数据写法(~4%→~7%)不算。"""
+    from diagnosis.recommender import load_evidence_registry
+
+    bad = re.compile(r"[「」]|——|[–—]|[一-鿿][,;:(]|[,;:)][一-鿿]|[一-鿿]\)")
+    for entry in load_evidence_registry():
+        texts = [entry.hypothesis["zh"], entry.plain["zh"], entry.verify["zh"], *entry.sources["zh"],
+                 *entry.contraindications["zh"], (entry.guardrail or {}).get("zh", ""), entry.expected_effect]
+        for text in texts:
+            assert not bad.search(text), (entry.id, text)
+        # 两种语言的条数要对得上(FAQ 的中文来源曾被半角逗号拆成两条)
+        assert len(entry.sources["zh"]) == len(entry.sources["en"]), entry.id
+        assert len(entry.contraindications["zh"]) == len(entry.contraindications["en"]), entry.id
+        assert not re.search(r"[—–]", entry.plain["en"] + entry.verify["en"] + entry.hypothesis["en"]), entry.id
