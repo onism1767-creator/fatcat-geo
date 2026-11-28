@@ -912,7 +912,7 @@ MESSAGES: dict[str, dict[str, str]] = {
 
 
 def resolve_lang(value: str | None) -> str:
-    """把地址或 cookie 里写明的语言规整成 zh / en,认不出的算英文;没写明时怎么定见 report/web.py 的 lang_of(产品文档 D48)。
+    """把地址或 cookie 里写明的语言规整成 zh / en,认不出的算英文;没写明时怎么定见 report/web.py 的 lang_of(产品文档 D49)。
 
     与测量语境 locale 无关。"""
     return value if value in LANGS else "en"
