@@ -1,8 +1,8 @@
 """The long report's page: what GEO is and its four steps, the total score on a dial, each step with its score,
 a chart and how to read it, the changes to make, measuring again, and the method.
 
-The layout is the one the user signed off on 2026-11-28 (drafts in 肥猫与GEO/report-templates). Every number
-comes from build.Sources; this file only arranges them and computes the scores of baseline 15.6.
+The layout is the one the user signed off on 2026-11-28. Every number comes from build.Sources; this file only
+arranges them and computes the scores of baseline 15.6.
 """
 from __future__ import annotations
 
