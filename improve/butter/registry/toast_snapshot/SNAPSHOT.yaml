@@ -3,8 +3,8 @@
 # 把换行统一为 LF,再改下面的 sha256、taken_on、toast_commit 与 entries。
 # sha256 按「换行统一为 LF 后」的内容计算:Toast 的文件是 CRLF,本仓库入库一律 LF(.gitattributes),只有这样两边才对得上。
 source: 你的网页被增强了快上/config/evidence_registry.yaml
-toast_commit: 28fb76a7075347075bd3183db75a48c23149fe6c
-toast_commit_date: "2026-11-23"
-taken_on: "2026-11-23"
+toast_commit: b17c98aeebf3ac5ccc25b758f3048af2acb25c5e
+toast_commit_date: "2026-11-28"
+taken_on: "2026-11-28"
 entries: 20
-sha256: e57a336435411dd201abb46f2a23e39b8c45d389ccc49f94ff87058431deb2d1
+sha256: a91a7bc84aa07e8ad8b8485f1e33e29ba26aef48c10ef2a00f322baeda92a595

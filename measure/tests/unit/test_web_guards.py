@@ -258,7 +258,7 @@ def test_resuming_a_job_whose_model_left_the_list_is_refused_plainly_but_recompu
     assert resp.status_code == 303 and "error=RESUME_RETIRED_MODEL" in resp.headers["location"]
     assert runs == [] and job.state is JobState.PARTIAL  # 没起执行器,单子原样
     home = visible_text(client.get(resp.headers["location"]).text)
-    assert "已经不在型号清单里,不能接着问:S1 · m1" in home and "修好后再测" in home
+    assert "已经不在型号清单里，不能接着问：S1 · m1" in home and "修好后再测" in home
     en = client.post(f"/jobs/{job.job_id}/resume?lang=en", follow_redirects=False)
     assert "no longer on the model list" in visible_text(client.get(en.headers["location"]).text)
     client.post(f"/jobs/{job.job_id}/resume?lang=zh", data={"regenerate": "1"}, follow_redirects=False)

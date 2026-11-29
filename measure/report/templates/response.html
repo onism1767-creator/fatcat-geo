@@ -7,28 +7,28 @@
 
 {# ══ 单条回答(S8.3):题目、第几次、型号、时间、提到没提到、摘录、语气;外来文字自动转义 ══ #}
 <div class="card">
-  <p><b>{{ t["resp_question"] }}:</b>{{ view.prompt_text }}</p>
+  <p><b>{{ t["resp_question"] }}{{ t["colon"] }}</b>{{ view.prompt_text }}</p>
   <p class="kv">{{ t["resp_meta"].format(i=run.run_index, ai=target_name(run.surface, run.model), time=run.timestamp|local_time) }}</p>
-  <p><b>{{ t["resp_mentioned_word"] }}:</b>
+  <p><b>{{ t["resp_mentioned_word"] }}{{ t["colon"] }}</b>
     {% if not view.valid %}{% set why = t["resp_blank"] if run.outcome.value == "SUCCESS" else t["outcome_" ~ run.outcome.value] %}{{ t["resp_invalid"].format(why=why) }}{% elif view.unsure %}{{ t["resp_unsure"].format(text=view.matched_text or view.matched_alias or "—") }}{% elif view.mentioned is none %}{{ t["resp_no_record"] }}{% elif view.mentioned %}{{ t["resp_yes"] }}{% else %}{{ t["resp_no"] }}{% endif %}</p>
-  {% if view.excerpt %}<p><b>{{ t["resp_excerpt"] }}:</b>{{ t["quote_l"] }}{{ view.excerpt }}{{ t["quote_r"] }}</p>{% endif %}
+  {% if view.excerpt %}<p><b>{{ t["resp_excerpt"] }}{{ t["colon"] }}</b>{{ t["quote_l"] }}{{ view.excerpt }}{{ t["quote_r"] }}</p>{% endif %}
   {#- 怎么认出来的(S9.2,模糊判定器起才记;规则判定器的记录没有这一行) -#}
   {% if view.match_kind and not view.unsure %}<p class="kv">{{ t["resp_match_" ~ view.match_kind].format(text=view.matched_text or "—", alias=view.matched_alias or "—", d=view.edit_distance) }}</p>{% endif %}
   {% if view.clue %}<p class="kv">{{ t["resp_clue"].format(clue=view.clue) }}</p>{% endif %}
   {% if view.reason_code %}<p class="kv">{{ t["resp_reason_" ~ view.reason_code] }}</p>{% endif %}
-  {% if view.tone %}<p><b>{{ t["resp_tone"] }}:</b>{{ t["sentiment_" ~ view.tone] }}</p>{% endif %}
+  {% if view.tone %}<p><b>{{ t["resp_tone"] }}{{ t["colon"] }}</b>{{ t["sentiment_" ~ view.tone] }}</p>{% endif %}
 </div>
 
 <div class="card">
   <h2 style="margin-top:0">{{ t["resp_citations_title"] }}</h2>
-  {% if view.own_sites %}<p>{{ t["resp_own_sites"] }}{% for d, tier in view.own_sites %}{{ d }}({{ t["tier_" ~ tier] }}){% if not loop.last %}{{ t["list_sep"] }}{% endif %}{% endfor %}</p>{% endif %}
+  {% if view.own_sites %}<p>{{ t["resp_own_sites"] }}{% for d, tier in view.own_sites %}{{ d }}{{ t["lp"] }}{{ t["tier_" ~ tier] }}{{ t["rp"] }}{% if not loop.last %}{{ t["list_sep"] }}{% endif %}{% endfor %}</p>{% endif %}
   {% if view.citations %}
   <table class="brief">
     <tr><th>#</th><th>{{ t["resp_col_url"] }}</th><th>{{ t["resp_col_kind"] }}</th></tr>
     {% for c in view.citations %}
     <tr><td>{{ c.position }}</td>
-      <td style="word-break:break-all">{{ c.url }}{% if c.final_url %}<br><span class="muted">{{ t["resp_col_final"] }}:{{ c.final_url }}</span>{% endif %}</td>
-      <td>{{ t["class_" ~ c.kind] }}{% if c.competitor %}({{ c.competitor }}){% endif %}{% if c.reason %}{% set code = "CITATION_UNRESOLVED" if c.reason == "UNRESOLVED" else "PAGE_" ~ c.reason %} <span class="muted">(<a href="/errors?lang={{ lang }}#{{ code }}">{{ t["reason_" ~ c.reason] }}</a>)</span>{% endif %}</td></tr>
+      <td style="word-break:break-all">{{ c.url }}{% if c.final_url %}<br><span class="muted">{{ t["resp_col_final"] }}{{ t["colon"] }}{{ c.final_url }}</span>{% endif %}</td>
+      <td>{{ t["class_" ~ c.kind] }}{% if c.competitor %}{{ t["lp"] }}{{ c.competitor }}{{ t["rp"] }}{% endif %}{% if c.reason %}{% set code = "CITATION_UNRESOLVED" if c.reason == "UNRESOLVED" else "PAGE_" ~ c.reason %} <span class="muted">(<a href="/errors?lang={{ lang }}#{{ code }}">{{ t["reason_" ~ c.reason] }}</a>)</span>{% endif %}</td></tr>
     {% endfor %}
   </table>
   {% if view.unresolved %}<p class="muted">{{ t["resp_unresolved"].format(n=view.unresolved) }}</p>{% endif %}

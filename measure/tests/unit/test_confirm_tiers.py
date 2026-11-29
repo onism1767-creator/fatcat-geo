@@ -65,17 +65,17 @@ def test_confirm_page_shows_three_tier_cards_with_medium_selected():
     # 中档 s2 两个(主力 + 默认)、s1 一个;高档全部
     def model(surface: str, name: str) -> str:
         return f'<span class="tier-model" data-surface="{surface}">{name}</span>'
-    assert "测这些 AI 型号:" + model("s1", "S1 · m1") + model("s2", "S2 API · m_cheap") + "</li>" in html
-    assert ("测这些 AI 型号:" + model("s1", "S1 · m1") + model("s2", "S2 API · m_top")
+    assert "测这些 AI 型号：" + model("s1", "S1 · m1") + model("s2", "S2 API · m_cheap") + "</li>" in html
+    assert ("测这些 AI 型号：" + model("s1", "S1 · m1") + model("s2", "S2 API · m_top")
             + model("s2", "S2 API · m_cheap") + "</li>") in html
     assert "每道题原样问 5 次" in html and "每道题原样问 7 次" in html
     assert "按你的名字和别名精确匹配" in html  # 「提到你」怎么认,从配置来
-    assert "自动校准还没做" in html  # 准确率对比只写实测,没有就说没有
+    assert "自动校准还没有做" in html  # 准确率对比只写实测,没有就说没有
     # 测哪几家 AI 由用户自己勾(用户 2026-11-20 定):每家一个开关,一开始一家都不勾,自定义区的型号也一个都不勾
     assert 'class="ai-pick" value="s1"> S1' in html and 'class="ai-pick" value="s2"> S2' in html
-    assert "测哪几家 AI(至少勾一家;只列出你填了 key 的)" in html
+    assert "测哪几家 AI。至少勾一家，这里只列出你填了 key 的。" in html
     # 勾了至少一家,档位和预估那一块才展开(用户 2026-11-20 定);那一块在开关行和提示的后面,收起由页面脚本做
-    assert "先勾上要测的 AI,下面才会展开档位和预估。" in html
+    assert "先勾上要测的 AI，下面才会展开档位和预估。" in html
     assert html.index('class="ai-pick"') < html.index('id="est-pick-first"') < html.index('<div id="after-ai">')
     assert html.index('<div id="after-ai">') < html.index('name="tier"') < html.index('id="est-calls"')
     assert "getElementById('after-ai').hidden = picked.length === 0" in html
@@ -89,7 +89,7 @@ def test_confirm_page_shows_three_tier_cards_with_medium_selected():
     assert not any(token in text for token in UI_FORBIDDEN), text[:300]
     en = client.get(_confirm_url(client).replace("lang=zh", "lang=en")).text
     assert "Medium" in en and "asked 5 times" in en and "AI models checked:" in en
-    assert "Which AIs to test (tick at least one" in en
+    assert "Which AIs to test. Tick at least one." in en
 
 
 def test_estimate_endpoint_returns_every_tier_and_flags_custom():
@@ -269,7 +269,7 @@ def test_confirm_page_offers_spellings_and_ticked_ones_become_aliases():
     html = client.get(url).text
     assert "AI 查到的你的常见写法" in html and "共 5 个网页" in html
     assert 'name="spellings_selected" value="0" checked' in html and "在 3 个网页里出现 7 次" in html
-    assert 'name="spellings_selected" value="1" >' in html and "太短,容易把别家认成你" in html
+    assert 'name="spellings_selected" value="1" >' in html and "太短，容易把别家认成你" in html
     assert 'name="spellings_selected" value="2" >' in html and "查到的网页里没出现" in html
     base = {"prompts_selected": ["0"], "custom": "", "tier": "low", "runs": "3", "targets_selected": ["s1::m1"]}
     client.post(url, data={**base, "spellings_selected": ["0", "1"]}, follow_redirects=False)

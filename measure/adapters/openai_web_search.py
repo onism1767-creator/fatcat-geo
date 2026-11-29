@@ -101,8 +101,8 @@ _PRICE_TABLE: dict[str, dict[str, float]] = {
 # 2026-11-11 之前建的单按全价记了缓存命中的输入(用户 2026-11-03 定 Q8:已记的不改,旧单的报告注明)
 _CACHE_BILLING_NOTE = BillingNote(
     since=datetime(2026, 11, 11, tzinfo=UTC),
-    zh="OpenAI 的费用在 2026-11-11 前把命中缓存的输入 token 也按全价记,实际账单要低一些"
-       "(对过一天:最贵的型号低约 19%,默认型号约 3%);已记的数照旧不改。",
+    zh="OpenAI 的费用在 2026-11-11 前把命中缓存的输入 token 也按全价记，实际账单要低一些"
+       "（对过一天：最贵的型号低约 19%，默认型号约 3%）；已记的数照旧不改。",
     en="Before 2026-11-11, OpenAI's cached input tokens were charged here at full price; the real bill is lower "
        "(one day reconciled: about 19% lower for the priciest model, about 3% for the default). "
        "Recorded figures are kept as they were.",

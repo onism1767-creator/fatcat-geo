@@ -64,15 +64,15 @@ path = "improve"
 python = "../../python/python.exe"
 """
 
+STOP_NAME = "Stop-FatCat-GEO.bat"
 _ENV = 'set "PYTHONHOME="\r\nset "PYTHONPATH="\r\nset "PYTHONNOUSERSITE=1"\r\nset "PYTHONUTF8=1"\r\n'
 START_BAT = (
     '@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\n' + _ENV + "title FatCat GEO\r\n"
-    "echo FatCat GEO is starting. Your browser will open in a moment.\r\n"
-    "echo Keep this window open while you use it. Closing it stops the entry page only:\r\n"
-    "echo a measurement that is already running keeps going.\r\n"
-    "echo To stop everything, run Stop-FatCat-GEO.bat.\r\n"
+    "echo FatCat GEO is starting...\r\n"
     "echo.\r\n"
-    '"python\\python.exe" -B -m fatcat serve --port 8500 --runs "data\\runs" --env-file ".env" --open\r\n'
+    # 别的提示(开着别关、怎么全部停掉)由程序自己用中英两种语言打印:.bat 里写中文在别人的电脑上会乱码
+    '"python\\python.exe" -B -m fatcat serve --port 8500 --runs "data\\runs" --env-file ".env" --open'
+    f" --stop-script {STOP_NAME}\r\n"
     "echo.\r\npause\r\n"
 )
 STOP_BAT = (
@@ -272,7 +272,7 @@ def stage_postgres(home: Path) -> str:
 
 def stage_launchers(pg_version: str) -> None:
     (STAGE / "FatCat-GEO.bat").write_bytes(START_BAT.encode("ascii"))
-    (STAGE / "Stop-FatCat-GEO.bat").write_bytes(STOP_BAT.encode("ascii"))
+    (STAGE / STOP_NAME).write_bytes(STOP_BAT.encode("ascii"))
     words = {"version": version(), "port": DB_PORT, "pyver": PYVER, "pgver": pg_version}
     (STAGE / "README-English.txt").write_text(README_EN.format(**words), encoding="utf-8-sig", newline="\r\n")
     # 中文说明的文件名也只用英文字母:有的解压工具会把中文文件名解成乱码

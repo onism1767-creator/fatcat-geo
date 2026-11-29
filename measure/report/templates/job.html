@@ -21,18 +21,21 @@
 <div class="card">
   {% set state = state_labels[job.state.value] %}{% set phase = t[job.phase] %}
   <p><b>{{ state }}</b>{% if phase != state %} · {{ phase }}{% endif %}
-     <span class="muted">{{ job.prompts|length }} {{ t["prompts_word"] }} × {{ runs_per_prompt }} {{ t["runs_word"] }} × {{ job.targets|length }} {{ t["surfaces_word"] }}
+     <span class="muted">{{ job.prompts|length }} {{ t["prompts_word"].format(s=plural_s(job.prompts|length)) }} × {{ runs_per_prompt }} {{ t["runs_word"].format(s=plural_s(runs_per_prompt)) }} × {{ job.targets|length }} {{ t["surfaces_word"].format(s=plural_s(job.targets|length)) }}
      · {{ t["fingerprint_word"] }} {{ job.fingerprint or "—" }}</span></p>
   {#- 「修好后再测」的单(S11.3):全部重新提问、不用缓存,链到上一单报告 -#}
   {% if job.fresh %}<p class="kv">{{ t["retest_banner_swapped" if job.model_swaps else "retest_banner"] }}{% if job.parent_job_id %} <a href="/jobs/{{ job.parent_job_id }}/report?lang={{ lang }}">{{ t["retest_parent_short"] }}</a>{% endif %}</p>
   {#- 上一单测过、现在已移出清单的型号换成了什么(用户 2026-11-13 定) -#}
   {% for line in swap_lines(job.model_swaps, lang) %}<p class="kv">{{ line }}</p>{% endfor %}{% endif %}
   {#- 总进度(用户定 2026-10-14):按阶段分段的一条,下面才是各阶段自己的 -#}
-  <p class="kv" style="margin-bottom:2px"><b>{{ t["overall_word"] }} {{ job.overall_pct }}%</b> <span class="muted">{{ t["overall_note"] }}</span></p>
+  <p class="kv barline"><b>{{ t["overall_word"] }} {{ job.overall_pct }}%</b> <span class="muted">{{ t["overall_note"] }}</span></p>
   <div class="bar total"><div style="width: {{ job.overall_pct }}%"></div></div>
-  <div class="bar" style="margin-top:10px"><div style="width: {{ job.sampling_pct }}%"></div></div>
-  <p class="kv">{{ t["progress_word"] }} {{ job.sampling_pct }}%({{ t["runs_done_word"] }} {{ job.completed_runs }}/{{ job.total_runs }})
-     · {{ t["spent_word"] }} ${{ "%.4f"|format(job.spent_usd) }}{% if job.budget_usd %} / {{ t["budget_word"] }} ${{ job.budget_usd }}{% endif %}</p>
+  <p class="kv barline">{{ t["ask_line"].format(pct=job.sampling_pct, done=job.completed_runs, total=job.total_runs) }}</p>
+  <div class="bar"><div style="width: {{ job.sampling_pct }}%"></div></div>
+  {#- 已花费的条(用户 2026-11-27 要):设了上限就对着上限画,没设就对着开始前的预估画,两样都没有只写数 -#}
+  {% set spent = "%.4f"|format(job.spent_usd) %}{% set money_full = job.budget_usd or job.estimate_usd %}
+  <p class="kv barline">{% if job.budget_usd %}{{ t["spent_cap_line"].format(spent=spent, cap=job.budget_usd) }}{% elif job.estimate_usd %}{{ t["spent_est_line"].format(spent=spent, estimate="%.2f"|format(job.estimate_usd)) }}{% else %}{{ t["spent_line"].format(spent=spent) }}{% endif %}</p>
+  {% if money_full %}<div class="bar spend"><div style="width: {{ [100, (100 * job.spent_usd / money_full)|round|int]|min }}%"></div></div>{% endif %}
   {#- 边跑边重估(用户 2026-11-18 定):照这一单自己的花费算问完要多少;会撞上限或比开跑前估的贵出五成才提醒,只提醒、照常跑 -#}
   {% if projection %}
   {% set total = "%.2f"|format(projection.total_usd) %}
@@ -74,7 +77,7 @@
   {% if stop_texts %}<div class="caution"><b>{{ t["breaker_title"] }}</b>
     <ul class="ev">{% for code, text in stop_texts %}<li>{{ text }} <a href="/errors?lang={{ lang }}#{{ code }}">{{ t["errors_link"].format(code=code) }}</a></li>{% endfor %}</ul>
     {% if job.state.value == "RUNNING" %}<p class="muted" style="margin:4px 0 0">{{ t["breaker_running_note"] }}</p>{% endif %}</div>{% endif %}
-  {% if error_text %}<div class="err">{{ t["job_failed"] }}:{{ error_text }}{% if job.error_code %} <a href="/errors?lang={{ lang }}#{{ job.error_code }}">{{ t["errors_link"].format(code=job.error_code) }}</a>{% endif %}</div>{% endif %}
+  {% if error_text %}<div class="err">{{ t["job_failed"] }}{{ t["colon"] }}{{ error_text }}{% if job.error_code %} <a href="/errors?lang={{ lang }}#{{ job.error_code }}">{{ t["errors_link"].format(code=job.error_code) }}</a>{% endif %}</div>{% endif %}
 </div>
 
 {% if job.access_result %}
@@ -84,7 +87,7 @@
   <details><summary>{{ t["access_detail"] }}</summary>
   <ul class="ev">
     {% for check in job.access_result.checks if check.gating %}
-    <li>[{{ check.status.value }}] {{ check.check }} — {{ check.detail|msg(lang) }}</li>
+    <li>[{{ check.status.value }}] {{ check.check }}{{ t["colon"] }}{{ check.detail|msg(lang) }}</li>
     {% endfor %}
   </ul>
   </details>

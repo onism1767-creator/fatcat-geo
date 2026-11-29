@@ -6,6 +6,6 @@
 <h1>{{ t["drafting_title"] }}</h1>
 <div class="card">
   <p>{{ t["drafting_wait"] }}</p>
-  <p class="muted">{{ t["brand_word"] }}:{{ job.brand.name }} · {{ job.category }}</p>
+  <p class="muted">{{ t["brand_word"] }}{{ t["colon"] }}{{ job.brand.name }} · {{ job.category }}</p>
 </div>
 {% endblock %}

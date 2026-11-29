@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from fatcat import project as projects
-from fatcat.hub.app import BUNDLE_NAME, EXPORT_NAME, create_app
+from fatcat.hub.app import BUNDLE_NAME, EXPORT_NAME, _browser_lang, create_app
 from fatcat.modules import ModuleError
 from fatcat.sources import weblite
 from tests.test_report import _butter, _toast
@@ -178,7 +178,7 @@ def test_home_shows_the_form_and_details_are_entered_once(client: TestClient, tm
                                                                          "widgets", "en-US")
     page = client.get(f"/projects/{project_id}")
     assert page.text.count("<li><h3>") == 6  # 六步都在一页上
-    assert "Brand Inc" in page.text and "Nothing to report yet" in page.text
+    assert "Brand Inc" in page.text and "Finish at least one step above to get a report." in page.text
     assert project_id in client.get("/").text
 
 
@@ -194,7 +194,7 @@ def test_bad_input_is_explained_and_nothing_is_created(client: TestClient, tmp_p
 def test_chinese_pages_on_request(client: TestClient) -> None:
     project_id = _create(client)
     page = client.get(f"/projects/{project_id}?lang=zh").text
-    assert "测量与诊断" in page and 'lang="zh"' in page and f"/projects/{project_id}/measure/start?lang=zh" in page
+    assert "<h3>测量<" in page and 'lang="zh"' in page and f"/projects/{project_id}/measure/start?lang=zh" in page
 
 
 def test_evidence_bundle_is_checked_before_it_is_kept(client: TestClient, tmp_path: Path) -> None:
@@ -207,7 +207,7 @@ def test_evidence_bundle_is_checked_before_it_is_kept(client: TestClient, tmp_pa
     good = client.post(f"/projects/{project_id}/quick-check", files={"bundle": ("x.zip", _bundle_bytes())})
     assert good.status_code == 303 and (folder / BUNDLE_NAME).is_file()
     assert projects.load(tmp_path / "runs", project_id).quick_check == BUNDLE_NAME
-    assert "Evidence bundle added." in client.get(f"/projects/{project_id}").text
+    assert "The evidence bundle is added." in client.get(f"/projects/{project_id}").text
 
 
 def test_measure_step_hands_the_user_to_the_measurement_tool(client: TestClient, backend: FakeBackend) -> None:
@@ -216,7 +216,7 @@ def test_measure_step_hands_the_user_to_the_measurement_tool(client: TestClient,
     assert answer.status_code == 303 and answer.headers["location"] == "http://127.0.0.1:8600/jobs/abc123def456/confirm?lang=en"
     assert backend.started == ["Brand"]
     page = client.get(f"/projects/{project_id}").text  # 浏览器离开本页了:回来时有一条路回到那一单
-    assert 'href="http://127.0.0.1:8600/jobs/abc123def456/confirm"' in page and "waiting in the measurement tool" in page
+    assert 'href="http://127.0.0.1:8600/jobs/abc123def456/confirm?lang=en"' in page and "waiting in the measurement tool" in page
     backend.jobs.append({"job_id": "abc123def456", "state": "DONE", "brand": "Brand",
                          "website": "https://brand.example", "created_at": "2026-11-24T16:00:00", "report_versions": 1})
     assert client.post(f"/projects/{project_id}/measure/attach", data={"job_id": "abc123def456"}).status_code == 303
@@ -237,7 +237,7 @@ def test_only_finished_runs_for_this_site_can_be_attached(client: TestClient, ba
     assert projects.load(tmp_path / "runs", project_id).toast_job is None
     assert client.post(f"/projects/{project_id}/measure/attach", data={"job_id": "job1"}).status_code == 303
     assert projects.load(tmp_path / "runs", project_id).toast_job == "job1"
-    assert "Using run job1." in client.get(f"/projects/{project_id}").text
+    assert "This brand uses measurement job1." in client.get(f"/projects/{project_id}").text
 
 
 def test_page_still_opens_when_the_measurement_data_cannot_be_read(client: TestClient, backend: FakeBackend) -> None:
@@ -353,3 +353,40 @@ def test_update_changes_only_the_named_fields(tmp_path: Path) -> None:
         projects.update(root, project.id, id="other")
     with pytest.raises(ValueError):
         projects.update(root, project.id, nonsense=1)
+
+
+def test_first_visit_follows_the_browser_language_and_a_choice_is_remembered(client: TestClient) -> None:
+    """产品文档 D49:第一次打开看浏览器最想要的语言;选过一次就记住,之后不看浏览器。"""
+    assert 'lang="zh"' in client.get("/", headers={"accept-language": "zh-CN,zh;q=0.9,en;q=0.8"}).text
+    assert 'lang="en"' in client.get("/", headers={"accept-language": "en-US,en;q=0.9,zh-CN;q=0.8"}).text
+    assert 'lang="en"' in client.get("/", headers={"accept-language": "fr-FR,fr;q=0.9"}).text
+    assert 'lang="en"' in client.get("/").text
+    chosen = client.get("/?lang=en", headers={"accept-language": "zh-CN"})
+    assert 'lang="en"' in chosen.text and "fatcat_lang=en" in chosen.headers["set-cookie"]
+    assert 'lang="en"' in client.get("/", headers={"accept-language": "zh-CN"}).text
+    assert 'lang="zh"' in client.get("/?lang=zh").text
+    assert 'lang="zh"' in client.get("/", headers={"accept-language": "en-US"}).text
+
+
+@pytest.mark.parametrize(("header", "expected"), [
+    ("zh-TW", "zh"), ("en;q=0.1, zh-CN", "zh"), ("zh;q=0.5, en;q=0.9", "en"), ("zh;q=oops", "zh"), ("", "en"), (None, "en"),
+])
+def test_browser_language_reads_the_most_wanted_one(header: str | None, expected: str) -> None:
+    assert _browser_lang(header) == expected
+
+
+def test_report_language_is_not_remembered_as_the_interface_language(client: TestClient) -> None:
+    """第 6 步的报告有中英两个链接:点中文报告是要一份中文报告,界面还是原来的语言。"""
+    project_id = _create(client)
+    client.get("/?lang=en")
+    for path in ("report", "compare"):
+        assert "set-cookie" not in client.get(f"/projects/{project_id}/{path}?lang=zh").headers
+    assert 'lang="en"' in client.get("/").text
+
+
+def test_the_interface_language_goes_along_to_the_measurement_tool(client: TestClient) -> None:
+    project_id = _create(client)
+    answer = client.post(f"/projects/{project_id}/measure/start?lang=zh")
+    assert answer.headers["location"] == "http://127.0.0.1:8600/jobs/abc123def456/confirm?lang=zh"
+    page = client.get(f"/projects/{project_id}?lang=zh").text
+    assert 'href="http://127.0.0.1:8600/jobs/abc123def456/confirm?lang=zh"' in page

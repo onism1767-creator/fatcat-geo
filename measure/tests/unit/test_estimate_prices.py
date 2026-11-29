@@ -167,8 +167,8 @@ def test_confirm_page_says_which_models_borrow_the_default_models_usage():
                                               "category": "CRM", "questions": "问题一?", "generate": ""},
                        follow_redirects=False)
     page = client.get(resp.headers["location"]).text
-    assert "预估按过去实测的平均费用和耗时算:假 AI · m-cheap" in page
-    assert "假 AI · m-pricey 还没实测过,按同一家默认型号的用量乘它自己的单价算" in page
+    assert "预估按过去实测的平均费用和耗时算：假 AI · m-cheap" in page
+    assert "假 AI · m-pricey 还没实测过，按同一家默认型号的用量乘它自己的单价算" in page
     assert "实际费用主要随 AI 搜几次、回答多长浮动" in page
     assert 'id="est-high"' in page and "e.high_cost_usd" in page  # 只多这一句(Q1 乙),页面脚本填数;文案进了 JSON 被转义
     job_id = resp.headers["location"].split("/")[2]

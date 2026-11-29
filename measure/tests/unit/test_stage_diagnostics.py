@@ -51,7 +51,7 @@ def test_prompt_lines_and_coverage():
     spread = make_metric(6, 12, per_prompt=[rate(3, 3), rate(3, 3), rate(0, 3), rate(0, 3)])
     lines = [zh(m) for m in prompt_msgs(spread)]
     assert len(lines) == 2 and "题1 3/3" in lines[0] and "题3 0/3" in lines[0]
-    assert "题目覆盖率:4 道题里 2 道至少命中一次(50%)" in lines[1]
+    assert "题目覆盖率：4 道题里 2 道至少命中一次（50%）" in lines[1]
 
     with_gap = make_metric(3, 6, per_prompt=[rate(3, 6), None])
     assert "题2 无有效样本" in zh(prompt_msgs(with_gap)[0])
@@ -80,7 +80,7 @@ def test_citation_absent_fails_regardless_of_sample_size():
     """看比例(T1):0/30 和 0/8 都是 0% < 20% → FAIL;样本量写在口径里,不再靠区间收窄。"""
     assert diagnose_citation(make_metric(0, 30)).status is StageStatus.FAIL
     assert diagnose_citation(make_metric(0, 8)).status is StageStatus.FAIL
-    assert any("操作阈值(v1 初始值,未经校准)" in line for line in zh_lines(diagnose_citation(make_metric(0, 8))))
+    assert any("操作阈值（v1 初始值，未经校准）" in line for line in zh_lines(diagnose_citation(make_metric(0, 8))))
 
 
 def test_citation_thresholds_on_the_rate():
@@ -111,8 +111,8 @@ def test_citation_verification_lines():
     lines = "\n".join(zh_lines(finding))
     assert "三档证据口径" in lines and "不轻信平台引用" in lines
     assert "已核验被引概率" not in lines  # v0.4.13:运行级核验概率已撤销
-    assert "正文见品牌 1" in lines and "被拦截(401/403/429/503)2" in lines and "非 HTML 未解析 1" in lines
-    assert "核验覆盖率:2/5 = 40%" in lines
+    assert "正文见品牌 1" in lines and "被拦截（401/403/429/503）2" in lines and "非 HTML 未解析 1" in lines
+    assert "核验覆盖率：2/5 = 40%" in lines
     assert "不说明平台引用有问题" in lines  # 抓不到 ≠ 引用无效
 
 
@@ -132,9 +132,9 @@ def test_citation_competitor_comparison_lines():
     focal = make_metric(3, 30)  # 10%
     finding = diagnose_citation(focal, [("竞品甲", rate(20, 30)), ("竞品乙", rate(6, 30)), ("竞品丙", rate(0, 30))])
     lines = "\n".join(zh_lines(finding))
-    assert "落后竞品 竞品甲 20 个百分点以上(其被引 20/30 = 67%)" in lines
-    assert "与竞品 竞品乙 相差不足 20 个百分点,分不出高低" in lines
-    assert "与竞品 竞品丙 相差不足 20 个百分点,分不出高低" in lines  # 10% vs 0%:差 10,不够
+    assert "落后竞品 竞品甲 20 个百分点以上（其被引 20/30 = 67%）" in lines
+    assert "与竞品 竞品乙 相差不足 20 个百分点，分不出高低" in lines
+    assert "与竞品 竞品丙 相差不足 20 个百分点，分不出高低" in lines  # 10% vs 0%:差 10,不够
     ahead = "\n".join(zh_lines(diagnose_citation(make_metric(20, 30), [("竞品丁", rate(0, 30))])))
     assert "领先竞品 竞品丁 20 个百分点以上" in ahead
 
@@ -212,7 +212,7 @@ def test_a_model_with_no_valid_answer_is_not_described_as_hiding_its_sources():
     retrieval = diagnose_generative_retrieval(nothing, [], None, None, None)
     citation = diagnose_citation(nothing)
     assert retrieval.status is StageStatus.NOT_OBSERVABLE and citation.status is StageStatus.NOT_OBSERVABLE
-    assert plain(retrieval) == plain(citation) == "没有拿到可分析的回答,这一项本次看不到"
+    assert plain(retrieval) == plain(citation) == "没有拿到可分析的回答，这一项本次看不到"
     assert "No analyzable answers" in render_msg(citation.headline, "en", "plain")
     # 没有这条观测通道(平台不给):照旧说不公开
     assert "不公开搜索结果" in plain(diagnose_generative_retrieval(None, [], None, None, None))

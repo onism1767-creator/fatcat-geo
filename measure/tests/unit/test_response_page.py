@@ -61,9 +61,9 @@ def test_response_page_shows_one_answer_with_its_recorded_judgements(storage):
     client = _client(job)
     html = client.get(f"/jobs/{job.job_id}/responses/r1?lang=zh").text
     assert "中小团队用什么 CRM 好" in html and "第 2 次 · S1 · m1 · 2026-10-14 11:04 UTC+8" in html
-    assert "提到了" in html and "「极光CRM 适合中小团队 &lt;script&gt;alert(1)&lt;/script&gt;」" in html  # 摘录转义
+    assert "提到了" in html and "“极光CRM 适合中小团队 &lt;script&gt;alert(1)&lt;/script&gt;”" in html  # 摘录转义
     assert "<script>alert(1)</script>" not in html
-    assert "https://www.aurora-crm.com/pricing" in html and "你的官网" in html and "aurora-crm.com(主站)" in html
+    assert "https://www.aurora-crm.com/pricing" in html and "你的官网" in html and "aurora-crm.com（主站）" in html
     assert "https://review.test/best-crm" in html and "没来得及开" in html  # 第三方页没核实:看不到(原因)
     assert "市面上常见的有几家。" in html  # 完整回答
     assert "brand_mention_rules v3" in html  # 技术细节里列判定器版本
@@ -115,7 +115,7 @@ def test_response_page_explains_a_fuzzy_match(storage):
     context = ObserveContext(competitors=[], pages=PageIndex(), mention_method=MentionMethod.RULES_FUZZY)
     persist_observations(storage, [observe(run, job.brand, context)])
     html = _client(job).get(f"/jobs/{job.job_id}/responses/fz1?lang=zh").text
-    assert "提到了" in html and "尾巴差 1 个字母(模糊匹配)" in html and "auroracrms" in html
+    assert "提到了" in html and "尾巴差 1 个字母（模糊匹配）" in html and "auroracrms" in html
     assert "brand_mention_fuzzy v4" in html and "brand_mention_rules v3" in html  # 两个判定器都存了
     assert "sentiment_lexicon v3" in html and "正面" in html  # 情感句跟主判定器定位
 
@@ -144,7 +144,7 @@ def test_report_says_how_many_answers_it_could_not_tell():
     assert "没算进提及率" not in client.get(f"/jobs/{job.job_id}/report?lang=zh").text
     job.sampling = job.sampling.model_copy(update={"n_unsure": 3})
     zh, en = (client.get(f"/jobs/{job.job_id}/report?lang={lang}").text for lang in ("zh", "en"))
-    assert "另有 3 条回答只出现了这个词,看不出是不是你,没算进提及率。" in zh
+    assert "另有 3 条回答只出现了这个词，看不出是不是你，没算进提及率。" in zh
     assert "Another 3 answers only contain the word" in en
 
 
@@ -156,17 +156,17 @@ def test_report_names_the_judges_and_says_where_they_fall_short():
     both = [Target(surface="s1", model="m1"), Target(surface="s2", model="m2")]
     job.sampling = job.sampling.model_copy(update={"judge_targets": both, "n_own_vendor": 4})
     zh, en = (client.get(f"/jobs/{job.job_id}/report?lang={lang}").text for lang in ("zh", "en"))
-    reminder = "进行结论判断的时候测量和判断使用了同一家 AI,结论可能存在偏差。"  # 用户 2026-11-17 定稿的原话
-    assert "AI 裁判:S1 · m1;" in zh and "自家判自家" not in zh and "请不到别家" not in zh
+    reminder = "进行结论判断的时候测量和判断使用了同一家 AI，结论可能存在偏差。"  # 用户 2026-11-17 定稿的原话
+    assert "AI 裁判是 S1 · m1、s2 · m2。" in zh and "自家判自家" not in zh and "请不到别家" not in zh
     # 只在结果前提醒一句,一个页面只出现一次:不在「这次是怎么测的」清单里,紧挨在结论卡片前面
     assert zh.count(reminder) == 1
-    assert zh.index("AI 裁判:S1 · m1;") < zh.index(reminder) < zh.index("这次检测告诉了我们什么")
+    assert zh.index("AI 裁判是 S1 · m1、") < zh.index(reminder) < zh.index("这次测量告诉了我们什么")
     en_reminder = ("The same company’s AI was used both for the answers we measured and for judging them, "
                    "so the conclusions may be biased.")
-    assert en.count(en_reminder) == 1 and en.index(en_reminder) < en.index("What this check tells us")
+    assert en.count(en_reminder) == 1 and en.index(en_reminder) < en.index("What this measurement tells us")
     job.sampling = job.sampling.model_copy(update={"judge_targets": [], "n_own_vendor": 0, "no_judge": ["S9"]})
     zh, en = (client.get(f"/jobs/{job.job_id}/report?lang={lang}").text for lang in ("zh", "en"))
-    assert "S9 无法进行 AI 判断,这单没有 AI 裁判,判不清的记「说不准」。" in zh and "AI 裁判:" not in zh
+    assert "S9 无法进行 AI 判断，这次测量没有 AI 裁判，判不清的记“说不准”。" in zh and "AI 裁判是" not in zh
     assert reminder not in zh and en_reminder not in en  # 没有这种回答就不提醒
     assert "S9 can’t do AI judging" in en
 
@@ -176,14 +176,14 @@ def test_response_page_says_when_it_cannot_tell(storage):
     job = _medium_job(storage, "美的很常见。", "un1")
     client = _client(job)
     html = client.get(f"/jobs/{job.job_id}/responses/un1?lang=zh").text
-    assert "说不准:回答里出现了「美的」" in html and "没有判定记录" not in html
+    assert "说不准：回答里出现了“美的”" in html and "没有判定记录" not in html
     assert "Can’t tell" in client.get(f"/jobs/{job.job_id}/responses/un1?lang=en").text
 
 
 def test_response_page_names_the_clue(storage):
     job = _medium_job(storage, "美的空调很省电。", "cl1")
     html = _client(job).get(f"/jobs/{job.job_id}/responses/cl1?lang=zh").text
-    assert "提到了" in html and "附近写了「空调」,所以算你。" in html
+    assert "提到了" in html and "附近写了“空调”，所以算你。" in html
 
 
 def test_response_page_gives_the_judges_reason_for_saying_no(storage):
@@ -195,7 +195,7 @@ def test_response_page_gives_the_judges_reason_for_saying_no(storage):
                                        reason="说的是形容词", reason_code="other_meaning")})
     job = _medium_job(storage, "美的很常见。", "no1", judge)
     client = _client(job)
-    assert "这里是这个词的普通意思,不是你" in client.get(f"/jobs/{job.job_id}/responses/no1?lang=zh").text
+    assert "这里是这个词的普通意思，不是你" in client.get(f"/jobs/{job.job_id}/responses/no1?lang=zh").text
     assert "ordinary sense" in client.get(f"/jobs/{job.job_id}/responses/no1?lang=en").text
 
 

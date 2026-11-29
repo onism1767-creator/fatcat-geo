@@ -38,7 +38,7 @@ def test_job_page_asks_whether_to_fill_the_rest_when_the_cap_stopped_a_model():
     html = client.get(f"/jobs/{job.job_id}?lang=zh").text
     text = visible_text(html)
     assert "<dialog open" in html and "BUDGET_EXHAUSTED" in html
-    assert "S1 · m1 到了费用上限,问了 1/3 次。" in text and "要补齐吗" in text and "就看现在的报告" in text
+    assert "S1 · m1 到了费用上限，问了 1/3 次。" in text and "要补齐吗" in text and "就看现在的报告" in text
     assert 'name="budget"' in html and 'value="0.6"' in html
     assert "reached the spending cap after 1/3 asks" in client.get(f"/jobs/{job.job_id}?lang=en").text
     job.budget_usd = 1.0

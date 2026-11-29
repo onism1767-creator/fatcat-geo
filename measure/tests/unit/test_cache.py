@@ -64,7 +64,7 @@ class FakeStore:
 
 
 def test_normalize_prompt_ignores_width_case_and_spacing():
-    assert normalize_prompt("  中小团队用什么　CRM 好?") == normalize_prompt("中小团队用什么 crm 好?")
+    assert normalize_prompt("  中小团队用什么　CRM 好？") == normalize_prompt("中小团队用什么 crm 好？")
     assert normalize_prompt("Best CRM") != normalize_prompt("Best CRMs")
 
 

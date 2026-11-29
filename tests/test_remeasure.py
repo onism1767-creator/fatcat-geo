@@ -30,7 +30,7 @@ def _measured(client: TestClient) -> str:  # noqa: F811
 def test_nothing_to_compare_until_there_is_a_measurement(client: TestClient) -> None:  # noqa: F811
     project_id = _create(client)
     page = client.get(f"/projects/{project_id}").text
-    assert "Finish “Measure and diagnose” first" in page and "/remeasure/start" not in page and 'name="day"' not in page
+    assert "Finish the Measure step first." in page and "/remeasure/start" not in page and 'name="day"' not in page
 
 
 def test_the_day_must_be_a_real_day_that_has_come(client: TestClient, tmp_path: Path) -> None:  # noqa: F811
@@ -41,14 +41,14 @@ def test_the_day_must_be_a_real_day_that_has_come(client: TestClient, tmp_path: 
     assert projects.load(tmp_path / "runs", project_id).deploy_day is None
     assert client.post(f"/projects/{project_id}/deploy", data={"day": TODAY}).status_code == 303
     assert projects.load(tmp_path / "runs", project_id).deploy_day == TODAY
-    assert f"Changes went live on {TODAY}." in client.get(f"/projects/{project_id}").text
+    assert f"The changes went live on {TODAY}." in client.get(f"/projects/{project_id}").text
 
 
 def test_measuring_again_states_the_cost_and_needs_the_day_first(client: TestClient, backend: FakeBackend,  # noqa: F811
                                                                  tmp_path: Path) -> None:
     project_id = _measured(client)
     page = client.get(f"/projects/{project_id}").text
-    assert "Before: run job1." in page and "/remeasure/start" not in page  # 没记日子:没有再测的按钮
+    assert "The “before” measurement is job1." in page and "/remeasure/start" not in page  # 没记日子:没有再测的按钮
     refused = client.post(f"/projects/{project_id}/remeasure/start")
     assert refused.status_code == 400 and backend.retests == []  # 绕过页面直接发也不行
     client.post(f"/projects/{project_id}/deploy", data={"day": TODAY})
@@ -60,11 +60,11 @@ def test_measuring_again_states_the_cost_and_needs_the_day_first(client: TestCli
     backend.tool = {"state": "running", "ours": True, "note": ""}
     page = client.get(f"/projects/{project_id}").text
     # 按钮上和按钮旁边都写着钱:上一单花了多少、上限多少、没有确认页
-    assert "That run cost $19.23" in page and "$30.00" in page and "no confirmation page" in page
+    assert "That measurement cost $19.23" in page and "$30.00" in page and "no confirmation page" in page
     assert "Measure again now (about $19.23)" in page
 
     started = client.post(f"/projects/{project_id}/remeasure/start")
-    assert started.status_code == 303 and started.headers["location"] == "http://127.0.0.1:8600/jobs/feed00000001"
+    assert started.status_code == 303 and started.headers["location"] == "http://127.0.0.1:8600/jobs/feed00000001?lang=en"
     saved = projects.load(tmp_path / "runs", project_id)
     assert backend.retests == ["job1"] and (saved.baseline_job, saved.retest_pending) == ("job1", "feed00000001")
     client.post(f"/projects/{project_id}/remeasure/start")  # 连点两下:只起一单,不花两份钱
@@ -116,7 +116,7 @@ def test_a_finished_remeasurement_is_compared_and_shown(client: TestClient, back
     assert (saved.retest_job, saved.retest_pending, saved.compare_file, saved.compare_note) == (
         "feed00000001", None, COMPARE_NAME, "")
     page = client.get(f"/projects/{project_id}").text
-    assert "Compared run job1 with run feed00000001." in page and "The comparison did not work" not in page
+    assert "Measurements job1 and feed00000001 have been compared." in page and "The comparison did not work" not in page
 
     report = client.get(f"/projects/{project_id}/report").text
     assert "16 / 53 (30%)" in _side(report, "before") and "20 / 55 (36%)" in _side(report, "after")

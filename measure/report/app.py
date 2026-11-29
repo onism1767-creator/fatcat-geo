@@ -26,10 +26,12 @@ from engine.storage import STORAGE_DOWN_ERRORS, CallStat, Storage, default_dsn
 from engine.tiers import TierConfig, load_tiers
 from report import runner
 from report.errors import ErrorLibrary, load_errors
+from report.i18n import LANGS
 from report.jobs import JobRegistry
 from report.launcher import JobLauncher, JobRunner
 from report.routes import router
 from report.web import (
+    LANG_COOKIE,
     CategoryChecker,
     NotFound,
     WebContext,
@@ -79,6 +81,17 @@ def create_app(
                                     exclude_prompt_ids=calibration_prompt_ids())  # 校准题不当实测(用户 2026-11-20 定)
 
     app = FastAPI(title="GEO 诊断")
+
+    @app.middleware("http")
+    async def remember_lang(request: Request,
+                            call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        """用户在地址里选过界面语言,就记一年:下次打开还是它(产品文档 D49)。先注册 = 在最里层,被下面几道门
+        拒绝的请求到不了这里。"""
+        response = await call_next(request)
+        chosen = request.query_params.get("lang")
+        if chosen in LANGS and request.cookies.get(LANG_COOKIE) != chosen:
+            response.set_cookie(LANG_COOKIE, chosen, max_age=365 * 24 * 3600, samesite="lax", httponly=True)
+        return response
 
     @app.middleware("http")
     async def reject_cross_site_posts(request: Request,

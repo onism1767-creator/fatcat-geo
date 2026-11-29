@@ -117,6 +117,19 @@ def _compare_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _window_hints(stop_script: str) -> list[str]:
+    """免安装包的黑色窗口里先说的几句,中英各一行。.bat 里写中文在别人的电脑上会乱码,所以由这里打印。"""
+    return [
+        "Your browser will open in a moment. Keep this window open while you use FatCat GEO.",
+        "浏览器马上会自己打开。使用期间不要关闭这个窗口。",
+        "Closing this window stops the entry page only. A measurement that is already running keeps going.",
+        "关掉这个窗口只会停掉入口页，已经在跑的测量会继续。",
+        f"To stop everything, run {stop_script}.",
+        f"要全部停掉，请运行 {stop_script}。",
+        "",
+    ]
+
+
 def _serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -132,6 +145,9 @@ def _serve(args: argparse.Namespace) -> int:
     keys = KeyStore(names, Path(args.env_file).resolve()) if args.env_file else KeyStore(names)
     app = create_app(runs, Backend(load_modules(), state_dir=runs / ".tools", keys=keys))
     url = f"http://127.0.0.1:{args.port}/"
+    if args.stop_script:
+        for line in _window_hints(args.stop_script):
+            print(line)
     print(f"FatCat GEO: {url}  (this computer only; Ctrl+C or close this window to stop)")
     print(f"FatCat GEO 统一入口:{url}  (只有这台电脑能打开;按 Ctrl+C 或关掉这个窗口结束)")
     if args.open:  # 等网页起来再开浏览器
@@ -218,6 +234,7 @@ def main(argv: list[str] | None = None) -> int:
     serve_parser.add_argument("--runs", help="项目存放的文件夹;不给就用本项目下的 runs")
     serve_parser.add_argument("--env-file", help="放 key 的 .env 文件;不给就用本项目文件夹下的 .env")
     serve_parser.add_argument("--open", action="store_true", help="启动后自动打开浏览器")
+    serve_parser.add_argument("--stop-script", help="免安装包的启动脚本用:窗口里用中英两种语言提示怎么用、用哪个文件全部停掉")
     stop_parser = commands.add_parser("stop", help="停掉从入口启动的测量工具和自带的数据库(正在测量时不停)")
     stop_parser.add_argument("--runs", help="项目存放的文件夹;要和 serve 用的是同一个")
     args = parser.parse_args(argv)

@@ -49,15 +49,22 @@ def same_ai_reminder(job: DiagnosisJob, lang: str) -> str | None:
     return MESSAGES[lang]["same_ai_reminder"] if sn is not None and sn.n_own_vendor else None
 
 
+def plural_s(n: int) -> str:
+    """英文名词的复数尾巴(1 model / 2 models);中文模板里没有这个占位,多给的参数会被忽略。"""
+    return "" if n == 1 else "s"
+
+
 def sampling_lines(job: DiagnosisJob, name_of: Callable[[str, str], str], lang: str) -> list[tuple[str, str]]:
     """「这次是怎么测的」每一条:(种类, 句子)。报告页与结果文件同一处拼(第三轮审核 B4:原来两处各拼一遍,
     第二轮 18 就是这么漏的);报告页把上一单 / 换型号两条放在顶部卡片里,按种类跳过,并在官网名单那条后面加链接。"""
     t = MESSAGES[lang]
     sn = job.sampling_note()
-    counts = t["sampling_counts"].format(prompts=sn.n_prompts, targets=sn.n_targets, reps=sn.tier.runs_per_prompt,
-                                        runs=sn.n_runs, valid=sn.n_valid)
+    reps = sn.tier.runs_per_prompt
+    counts = t["sampling_counts"].format(prompts=sn.n_prompts, targets=sn.n_targets, reps=reps, runs=sn.n_runs,
+                                        valid=sn.n_valid, prompts_s=plural_s(sn.n_prompts),
+                                        targets_s=plural_s(sn.n_targets), reps_s=plural_s(reps))
     if sn.n_offline_runs:
-        counts += " " + t["sampling_offline"].format(n=sn.n_offline_runs)
+        counts += t["sentence_sep"] + t["sampling_offline"].format(n=sn.n_offline_runs)
     lines = [("counts", counts)]
     if sn.fresh:  # S11.3:再测的单写明一律重新提问,并记对照的上一单与换掉的型号
         lines.append(("fresh", t["sampling_fresh"]))
@@ -72,13 +79,14 @@ def sampling_lines(job: DiagnosisJob, name_of: Callable[[str, str], str], lang: 
     lines.append(("time", t["sampling_time"].format(  # 当地时间 + 时区标记(用户 2026-10-29 定)
         start=local_time(sn.started_at) if sn.started_at else "—",
         end=local_time(sn.finished_at) if sn.finished_at else "—")))
-    lines.append(("targets", t["sampling_targets_pre"] + ";".join(name_of(x.surface, x.model) for x in sn.targets)))
+    lines.append(("targets",
+                  t["sampling_targets_pre"] + t["list_sep"].join(name_of(x.surface, x.model) for x in sn.targets)))
     # 被测接口声明的测法说明(适配器写好的整句,这里只挑语言):紧跟在「测了哪些」后面
     lines += [("method_note", note.zh if lang == "zh" else note.en) for note in sn.method_notes]
     if sn.judge_targets:  # S9.3:AI 裁判;中档只判说不准的(BR4)
         every_answer = tier.mention_method is MentionMethod.RULES_FUZZY_JUDGE
         lines.append(("judges", t["sampling_judges" if every_answer else "sampling_judges_unsure"].format(
-            judges=";".join(name_of(x.surface, x.model) for x in sn.judge_targets))))
+            judges=t["list_sep"].join(name_of(x.surface, x.model) for x in sn.judge_targets))))
     if sn.no_judge:  # BR6:名单里一位裁判都用不上(以后新接的接口没配裁判)
         lines.append(("no_judge", t["sampling_no_judge"].format(names=" / ".join(sn.no_judge))))
     if sn.n_unsure:  # BR4:不进提及率分母,单独说清
@@ -141,17 +149,23 @@ def count_models(counts: dict[str, int], n: int, lang: str) -> str:
     """「3 个型号里:1 个良好、1 个不够稳定、1 个较弱」——用词不用灯。"""
     t = MESSAGES[lang]
     items = [t["count_item"].format(k=counts[s], word=t["count_" + s]) for s in _STATUS_ORDER if counts.get(s)]
-    return t["count_models"].format(n=n, items=t["list_sep"].join(items))
+    return t["count_models"].format(n=n, items=t["list_sep"].join(items), n_s=plural_s(n))
 
 
 def wrap_up_text(w: WrapUp, lang: str, reps: int, first_action: str | None) -> str:
-    """末尾一段:把上面的数字串起来说一遍,末句明写「没有任何新判断,也不打分」。"""
+    """末尾一段:把上面的数字串起来说一遍。"""
     t = MESSAGES[lang]
-    parts = [t["wrap_tested"].format(apis=w.n_apis, models=w.n_models, prompts=w.n_prompts, reps=reps)]
+    parts = [t["wrap_tested"].format(apis=w.n_apis, models=w.n_models, prompts=w.n_prompts, reps=reps,
+                                     apis_s=plural_s(w.n_apis), models_s=plural_s(w.n_models),
+                                     prompts_s=plural_s(w.n_prompts), reps_s=plural_s(reps))]
     if w.prompted_ok is None:
         parts.append(t["wrap_prompted_unsure"] if w.prompted_unsure else t["wrap_prompted_untested"])
     else:
-        parts.append(t["wrap_prompted"].format(ok=w.prompted_ok, total=w.prompted_total))
+        if w.prompted_ok == w.prompted_total:  # 全都能:不写"5 个里 5 个"
+            key = "wrap_prompted_all" if w.prompted_total > 1 else "wrap_prompted_one"
+        else:
+            key = "wrap_prompted"
+        parts.append(t[key].format(ok=w.prompted_ok, total=w.prompted_total))
         if w.prompted_unsure:
             parts.append(t["wrap_prompted_unsure_tail"].format(n=w.prompted_unsure))
     if w.unprompted is None or w.best_unprompted is None:
@@ -173,7 +187,6 @@ def wrap_up_text(w: WrapUp, lang: str, reps: int, first_action: str | None) -> s
     parts.append(t[access_key])
     if first_action:
         parts.append(t["wrap_action"].format(action=first_action))
-    parts.append(t["wrap_note"])
     return t["wrap_join"].join(parts)
 
 
@@ -181,23 +194,23 @@ def action_text(rec: Recommendation, lang: str) -> str:
     """一条建议的一句话 + 类别标签:GEO 方法标「实验卡」,技术修复证据弱时标「建议实验验证」(硬边界 9)。"""
     t = MESSAGES[lang]
     if rec.kind == "geo_method":
-        return f"{rec.plain[lang]}({t['kind_geo_method']})"
-    return f"{rec.plain[lang]}({t['needs_experiment']})" if rec.needs_experiment else rec.plain[lang]
+        return f"{rec.plain[lang]}{t['lp']}{t['kind_geo_method']}{t['rp']}"
+    return f"{rec.plain[lang]}{t['lp']}{t['needs_experiment']}{t['rp']}" if rec.needs_experiment else rec.plain[lang]
 
 
 def action_card_lines(rec: Recommendation, lang: str) -> list[str]:
     """结果文件里一条建议的完整写法:实验卡 = 猜想 / 依据 / 怎么验证 / 免责句;技术修复 = 直接建议 + 出处。"""
     t = MESSAGES[lang]
     level = LEVEL_LABELS[lang][rec.evidence_level]
-    sources = "; ".join(rec.sources[lang])
+    sources = t["semi"].join(rec.sources[lang])
     if rec.kind == "geo_method":
         return [f"- [{t['kind_geo_method']}] {rec.plain[lang]}",
-                f"  - {t['card_basis']}:{level} · {sources}",
-                f"  - {t['col_verify']}:{rec.verify[lang]}",
+                f"  - {t['card_basis']}{t['colon']}{level} · {sources}",
+                f"  - {t['col_verify']}{t['colon']}{rec.verify[lang]}",
                 f"  - {t['card_disclaimer']} · {t['evidence_id_word']} {rec.evidence_id}"]
-    tag = f"({t['needs_experiment']})" if rec.needs_experiment else ""
+    tag = f"{t['lp']}{t['needs_experiment']}{t['rp']}" if rec.needs_experiment else ""
     return [f"- [{t['kind_technical_fix']}] {rec.plain[lang]}{tag}",
-            f"  - {t['card_sources']}:{level} · {sources} · {t['evidence_id_word']} {rec.evidence_id}"]
+            f"  - {t['card_sources']}{t['colon']}{level} · {sources} · {t['evidence_id_word']} {rec.evidence_id}"]
 
 
 def verdict_text(verdict: SurfaceVerdict, display: str, lang: str) -> str:
@@ -210,7 +223,7 @@ def verdict_text(verdict: SurfaceVerdict, display: str, lang: str) -> str:
     text = t["sentence_sep"].join(s + t["sentence_end"] for s in sentences)
     if verdict.missing:
         missing = t["list_sep"].join(render_msg(msg(code), lang, "plain") for code in verdict.missing)
-        text += f"{t['sentence_sep']}({t['missing_pre']}{missing})"
+        text += f"{t['lp']}{t['missing_pre']}{missing}{t['rp']}"
     return text
 
 

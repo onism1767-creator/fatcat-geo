@@ -184,7 +184,8 @@ def _summary_md(
     lines += [f"## {t['sampling_title']}", ""]
     lines += ["- " + text for _, text in sampling_lines(job, name_of, lang)] + [""]  # 和报告页同一处拼(第三轮 B4)
     if stop_texts:  # S10.2:提前停的腿
-        lines += [f"## {t['breaker_title']}", ""] + [f"- {text}({code})" for code, text in stop_texts] + [""]
+        lines += [f"## {t['breaker_title']}", ""]
+        lines += [f"- {text}{t['lp']}{code}{t['rp']}" for code, text in stop_texts] + [""]
     reminder = same_ai_reminder(job, lang)
     if reminder:  # 结果前的一句提醒,整份文件只这一次(用户 2026-11-17 定)
         lines += [reminder, ""]
@@ -195,22 +196,24 @@ def _summary_md(
     for cr in job.class_reports:
         lines += [f"## {INTENT_LABELS[lang][cr.intent]}", ""]
         for sd in cr.diagnosis.surfaces:
+            # 带灯的这两行改进工具要机器读(butter/sources.py 按半角分号拆格),分号不跟着界面语言换成全角
             stages = "; ".join(f"{plain(msg(f'stage.{f.stage.value}'))} {STATUS_LABELS[lang][f.status.value]}"
                                 for f in sd.findings)
-            lines.append(f"- {name_of(sd.surface, sd.model)}:{stages}")
+            lines.append(f"- {name_of(sd.surface, sd.model)}{t['colon']}{stages}")
             if sd.third_party:
-                tp = "; ".join(f"{plain(f.headline)} {STATUS_LABELS[lang][f.status.value]}" for f in sd.third_party)
+                tp = "; ".join(f"{plain(f.headline)} {STATUS_LABELS[lang][f.status.value]}"
+                               for f in sd.third_party)
                 lines.append(f"  - {t['tp_prefix']}{tp}")
             if sd.mention_compare is not None:
                 mc = sd.mention_compare
                 parts = [f"{t['compare_you']} {mc.brand.rate.k}/{mc.brand.rate.n}"] + [
-                    f"{c.name} {c.rate.k}/{c.rate.n}({t['compare_' + c.relation]})"
+                    f"{c.name} {c.rate.k}/{c.rate.n}{t['lp']}{t['compare_' + c.relation]}{t['rp']}"
                     for c in mc.competitors if c.relation
                 ]
-                lines.append(f"  - {t['compare_title']}:" + " · ".join(parts))
+                lines.append(f"  - {t['compare_title']}{t['colon']}" + " · ".join(parts))
             if sd.sentiment is not None:
                 st = sd.sentiment
-                lines.append(f"  - {t['sentiment_title']}:" + t["sentiment_line"].format(
+                lines.append(f"  - {t['sentiment_title']}{t['colon']}" + t["sentiment_line"].format(
                     n=st.total, items=sentiment_items_text(st, lang)))
         lines.append("")
     if summary.wrap_up is not None:

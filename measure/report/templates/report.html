@@ -43,18 +43,18 @@
 {% if reminder %}<div class="caution">{{ reminder }}</div>{% endif %}
 <div class="card exec">
   <h2 style="margin-top:0">{{ t["sec1_title"] }}</h2>
-  <p><b>{{ t["access_word"] }}:</b>
+  <p><b>{{ t["access_word"] }}{{ t["colon"] }}</b>
     {% if access %}<span class="chip {{ access.overall.value }}">{{ access_labels[access.overall.value] }}</span>{% endif %}
     {% if summary.access %}{{ summary.access.headline|plain(lang) }}{% else %}{{ t["access_missing"] }}{% endif %}</p>
   {#- 各 AI 一句话(S8.7,用户定写法 1):每个型号的百分比,不用灯、不用 emoji;每个型号的结论句移到证据区 -#}
   {% if summary.api_lines %}
-  <p style="margin-bottom:2px"><b>{{ t["verdicts_word"] }}:</b></p>
+  <p style="margin-bottom:2px"><b>{{ t["verdicts_word"] }}{{ t["colon"] }}</b></p>
   <ul class="verdicts">
     {% for line in summary.api_lines %}<li>{{ api_line_text(line, lang) }}</li>{% endfor %}
   </ul>
   {% endif %}
-  <p><b>{{ t["first_word"] }}:</b>
-    {% if summary.actions %}{% for a in summary.actions[:3] %}{{ action_text(a.recommendation, lang) }}{% if not loop.last %};{% endif %}{% endfor %}{% else %}{{ t["no_actions"] }}{% endif %}</p>
+  <p><b>{{ t["first_word"] }}{{ t["colon"] }}</b>
+    {% if summary.actions %}{% for a in summary.actions[:3] %}{{ action_text(a.recommendation, lang) }}{% if not loop.last %}{{ t["semi"] }}{% endif %}{% endfor %}{% else %}{{ t["no_actions"] }}{% endif %}</p>
 </div>
 
 {% macro ev(e) %}{{ t["ev_" ~ e.kind].format(detail=e.detail or "", source=e.source or "") }}{% endmacro %}
@@ -74,21 +74,21 @@
     {% if auto %}
     <p>{{ t["official_auto_intro"] }}</p>
     <ul class="ev">{% for d in auto %}
-      <li><b>{{ d.domain }}</b> — {% for e in d.evidence %}{{ ev(e) }}{% if not loop.last %};{% endif %}{% endfor %}
+      <li><b>{{ d.domain }}</b>{{ t["colon"] }}{% for e in d.evidence %}{{ ev(e) }}{% if not loop.last %}{{ t["semi"] }}{% endif %}{% endfor %}
         <label style="font-weight:400"><input type="checkbox" name="remove" value="{{ d.domain }}"> {{ t["official_remove"] }}</label></li>
     {% endfor %}</ul>
     {% else %}<p class="muted">{{ t["official_none_auto"] }}</p>{% endif %}
     {% if pending %}
     <p>{{ t["official_unconfirmed_intro"] }}</p>
     <ul class="ev">{% for d in pending %}
-      <li><b>{{ d.domain }}</b> — {% for e in d.evidence %}{{ ev(e) }}{% if not loop.last %};{% endif %}{% endfor %}
+      <li><b>{{ d.domain }}</b>{{ t["colon"] }}{% for e in d.evidence %}{{ ev(e) }}{% if not loop.last %}{{ t["semi"] }}{% endif %}{% endfor %}
         <label style="font-weight:400"><input type="checkbox" name="confirm" value="{{ d.domain }}"> {{ t["official_add"] }}</label></li>
     {% endfor %}</ul>
     {% endif %}
     {% if removed %}<p class="muted">{{ t["official_removed_intro"].format(domains=t["list_sep"].join(removed|map(attribute="domain"))) }}</p>{% endif %}
     {% if dl.official_channels %}
     <p>{{ t["official_channels_intro"] }}</p>
-    <ul class="ev">{% for c in dl.official_channels %}<li><b>{{ c.match }}</b>({{ c.platform }})— {{ ev(c.evidence) }}</li>{% endfor %}</ul>
+    <ul class="ev">{% for c in dl.official_channels %}<li><b>{{ c.match }}</b>{{ t["lp"] }}{{ c.platform }}{{ t["rp"] }}{{ t["colon"] }}{{ ev(c.evidence) }}</li>{% endfor %}</ul>
     {% endif %}
     {% if dl.notes %}<ul class="ev">{% for n in dl.notes %}<li class="muted">{{ ev(n) }}</li>{% endfor %}</ul>{% endif %}
     {% if auto or pending %}<button type="submit">{{ t["official_confirm"] }}</button>{% endif %}
@@ -117,7 +117,7 @@
   <h2 style="margin-top:0">{{ t["step1_title"] }}</h2>
   <p>{% if access %}<span class="chip {{ access.overall.value }}">{{ access_labels[access.overall.value] }}</span> {% endif %}{% if summary.access %}{{ summary.access.headline|plain(lang) }}{% else %}{{ t["access_missing"] }}{% endif %} <span class="muted">{{ t["step1_note"] }}</span></p>
   {% if access %}{% set problems = access.checks|selectattr("gating")|selectattr("status.value", "equalto", "FAIL")|list %}
-  <p><b>{{ t["problems_word"] }}:</b>{% if not problems %} {{ t["problems_none"] }}{% endif %}</p>
+  <p><b>{{ t["problems_word"] }}{{ t["colon"] }}</b>{% if not problems %} {{ t["problems_none"] }}{% endif %}</p>
   {% if problems %}<ul class="ev">{% for c in problems %}<li>{{ c.detail|plain(lang) }}</li>{% endfor %}</ul>{% endif %}
   {% endif %}
 </div>
@@ -132,7 +132,7 @@
   <h2 style="margin-top:0">{{ t["step4_title"] }}</h2><p class="muted">{{ t["step4_intro"] }}</p>
   {% endif %}
   {% for it in step.intents %}
-  <h3 style="margin:14px 0 4px">{{ intent_labels[it.intent] }} <span class="muted" style="font-weight:400">· {{ t["prompts_in_class"].format(n=it.n_prompts, runs=runs_per_prompt) }}</span></h3>
+  <h3 style="margin:14px 0 4px">{{ intent_labels[it.intent] }} <span class="muted" style="font-weight:400">· {{ t["prompts_in_class"].format(n=it.n_prompts, runs=runs_per_prompt, n_s=plural_s(it.n_prompts), runs_s=plural_s(runs_per_prompt)) }}</span></h3>
   {% if step.stage.value == "RETRIEVAL" %}{{ step_table(it, t["col_own_retrieval"], t["col_tp_retrieved"]) }}
   {% elif step.stage.value == "CITATION" %}{{ step_table(it, t["col_own_citation"], t["col_tp_cited"]) }}
   {% else %}{{ step_table(it, t["col_mention"], none) }}
@@ -195,20 +195,20 @@
     <tr class="rec">
       <td>{{ loop.index }}</td>
       <td><span class="muted">[{{ t["kind_geo_method"] if rec.kind == "geo_method" else t["kind_technical_fix"] }}]</span>
-        <b>{{ rec.plain[lang] }}</b>{% if rec.kind != "geo_method" and rec.needs_experiment %}({{ t["needs_experiment"] }}){% endif %}<br>
+        <b>{{ rec.plain[lang] }}</b>{% if rec.kind != "geo_method" and rec.needs_experiment %}{{ t["lp"] }}{{ t["needs_experiment"] }}{{ t["rp"] }}{% endif %}<br>
         {#- 实验卡 = 猜想(上面那句人话)/ 依据(这一行)/ 怎么验证(右边那列);技术修复 = 直接建议 + 出处(硬边界 9) -#}
         {#- 主视图只放证据强弱的人话;来源原文(研究名、数字、术语)在下面「为什么这么建议」里(第二轮:原来把来源原文搬进主视图) -#}
-        {% if rec.kind == "geo_method" %}<span class="kv">{{ t["card_basis"] }}:{{ level_labels[rec.evidence_level] }}{{ t["card_sources_below"] }}</span><br>
+        {% if rec.kind == "geo_method" %}<span class="kv">{{ t["card_basis"] }}{{ t["colon"] }}{{ level_labels[rec.evidence_level] }}{{ t["card_sources_below"] }}</span><br>
         <span class="muted">{{ t["card_disclaimer"] }}</span><br>
-        {% else %}<span class="kv">{{ t["card_sources"] }}:{{ level_labels[rec.evidence_level] }}{{ t["card_sources_below"] }}</span><br>{% endif %}
-        <span class="muted">{{ t["supported_by"].format(n=a.support_count) }}</span>
+        {% else %}<span class="kv">{{ t["card_sources"] }}{{ t["colon"] }}{{ level_labels[rec.evidence_level] }}{{ t["card_sources_below"] }}</span><br>{% endif %}
+        <span class="muted">{{ t["supported_by"].format(n=a.support_count, n_s=plural_s(a.support_count)) }}</span>
         <details><summary>{{ t["why_summary"] }}</summary>
           <div class="kv">{{ level_labels[rec.evidence_level] }} · {{ t["evidence_id_word"] }} <span class="id">{{ rec.evidence_id }}</span><br>
-            {{ t["claim_word"] }}:{{ rec.hypothesis[lang] }}<br>
-            {{ t["sources_word"] }}:{{ "; ".join(rec.sources[lang]) }}
-            {% if rec.guardrail %}<br>{{ t["guardrail_word"] }}:{{ rec.guardrail[lang] }}{% endif %}
-            {% if rec.contraindications[lang] %}<br>{{ t["contra_word"] }}:{{ "; ".join(rec.contraindications[lang]) }}{% endif %}
-            <br>{{ t["supporters_summary"] }}:{% for intent, display in a.supporters %}{{ t["quote_l"] }}{{ intent_labels[intent] }}{{ t["quote_r"] }} × {{ display }}{% if not loop.last %};{% endif %}{% endfor %}</div>
+            {{ t["claim_word"] }}{{ t["colon"] }}{{ rec.hypothesis[lang] }}<br>
+            {{ t["sources_word"] }}{{ t["colon"] }}{{ t["semi"].join(rec.sources[lang]) }}
+            {% if rec.guardrail %}<br>{{ t["guardrail_word"] }}{{ t["colon"] }}{{ rec.guardrail[lang] }}{% endif %}
+            {% if rec.contraindications[lang] %}<br>{{ t["contra_word"] }}{{ t["colon"] }}{{ t["semi"].join(rec.contraindications[lang]) }}{% endif %}
+            <br>{{ t["supporters_summary"] }}{{ t["colon"] }}{% for intent, display in a.supporters %}{{ t["quote_l"] }}{{ intent_labels[intent] }}{{ t["quote_r"] }} × {{ display }}{% if not loop.last %}{{ t["semi"] }}{% endif %}{% endfor %}</div>
         </details></td>
       <td>{{ rec.verify[lang] }}</td>
     </tr>
@@ -231,7 +231,7 @@
     <div class="layer">▸ {{ layer_msg(layer)|msg(lang) }}</div>
     <ul class="ev">
       {% for check in access.checks_in(layer) %}
-      <li>[{{ check.status.value }}]{{ info_tag if not check.gating else "" }} {{ check.check }} — {{ check.detail|msg(lang) }}</li>
+      <li>[{{ check.status.value }}]{{ info_tag if not check.gating else "" }} {{ check.check }}{{ t["colon"] }}{{ check.detail|msg(lang) }}</li>
       {% endfor %}
     </ul>
     {% endfor %}
@@ -243,8 +243,8 @@
   {% for cr in job.class_reports %}
   {% set d = cr.diagnosis %}
   <details class="audit">
-    <summary><b>{{ intent_labels[cr.intent] }}</b> — {{ t["audit_open"] }}</summary>
-    <p class="kv">{{ t["sampled_prompts"] }}:</p>
+    <summary><b>{{ intent_labels[cr.intent] }}</b>{{ t["colon"] }}{{ t["audit_open"] }}</summary>
+    <p class="kv">{{ t["sampled_prompts"] }}{{ t["colon"] }}</p>
     <ol class="ev">{% for pt in cr.prompt_texts %}<li>{{ pt }}</li>{% endfor %}</ol>
 
     {% for sd in d.surfaces %}
@@ -322,7 +322,7 @@
     <h4 style="margin:10px 0 2px">{{ t["recs_title"] }}</h4>
     <ul class="ev">{% for rec in sd.recommendations %}
       <li><span class="id">{{ rec.evidence_id }}</span> · {{ t["level_word"] }} {{ rec.evidence_level }} ·
-        [{{ t["kind_geo_method"] if rec.kind == "geo_method" else t["kind_technical_fix"] }}] {{ rec.hypothesis[lang] }}{% if rec.kind != "geo_method" and rec.needs_experiment %}({{ t["needs_experiment"] }}){% endif %}</li>
+        [{{ t["kind_geo_method"] if rec.kind == "geo_method" else t["kind_technical_fix"] }}] {{ rec.hypothesis[lang] }}{% if rec.kind != "geo_method" and rec.needs_experiment %}{{ t["lp"] }}{{ t["needs_experiment"] }}{{ t["rp"] }}{% endif %}</li>
     {% endfor %}</ul>
     {% endif %}
     {% endfor %}
@@ -330,7 +330,7 @@
   {% endfor %}
 
   <p class="muted" style="margin-top:14px">{{ t["fingerprint_word"] }} {{ job.fingerprint }} ·
-    {{ t["method_line"].format(prompts=job.prompts|length, runs=runs_per_prompt) }} ·
+    {{ t["method_line"].format(prompts=job.prompts|length, runs=runs_per_prompt, prompts_s=plural_s(job.prompts|length), runs_s=plural_s(runs_per_prompt)) }} ·
     {#- 起测 = 第一次开跑的时刻(采样说明里那个);原来写的是建草稿的时刻(第三轮审核 B7) -#}
     {{ t["locale_word"] }} {{ job.locale }} · {{ job.sampling.started_at|local_time if job.sampling.started_at else "—" }} {{ t["started_word"] }} ·
     {{ t["cost_word"] }} ${{ "%.4f"|format(job.spent_usd) }}{% for note in billing_notes %} · {{ note }}{% endfor %}
@@ -349,6 +349,6 @@
     {%- if retired %} {{ t["retest_retired_hint"].format(models=t["list_sep"].join(retired)) }}{% endif %}</span>
   </form>
   {% if retests %}<p class="muted">{{ t["retests_title"] }}
-    {% for r in retests %}<a href="/jobs/{{ r.job_id }}{% if r.finished %}/report{% endif %}?lang={{ lang }}">{{ r.created_at|local_time }} · {{ state_labels[r.state.value] }}</a>{% if not loop.last %};{% endif %}{% endfor %}</p>{% endif %}
+    {% for r in retests %}<a href="/jobs/{{ r.job_id }}{% if r.finished %}/report{% endif %}?lang={{ lang }}">{{ r.created_at|local_time }} · {{ state_labels[r.state.value] }}</a>{% if not loop.last %}{{ t["semi"] }}{% endif %}{% endfor %}</p>{% endif %}
 </div>
 {% endblock %}

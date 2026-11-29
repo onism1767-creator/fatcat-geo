@@ -2,8 +2,8 @@
 {% block title %}{{ t["confirm_title"] }}{% endblock %}
 {% block content %}
 <h1>{{ t["confirm_title"] }}</h1>
-<p class="muted">{{ t["brand_word"] }}:{{ job.brand.name }}({{ ", ".join(job.brand.domains) }}) ·
-{{ t["category_word"] }}:{{ job.category }} · {{ t["locale_word"] }}:{{ job.locale }}{{ t["sentence_end"] }}
+<p class="muted">{{ t["brand_word"] }}{{ t["colon"] }}{{ job.brand.name }}{{ t["lp"] }}{{ ", ".join(job.brand.domains) }}{{ t["rp"] }} ·
+{{ t["category_word"] }}{{ t["colon"] }}{{ job.category }} · {{ t["locale_word"] }}{{ t["colon"] }}{{ job.locale }}{{ t["sentence_end"] }}
 {{ t["confirm_note"] }}</p>
 {% if error %}<div class="err">{{ error }}</div>{% endif %}
 
@@ -42,7 +42,7 @@
     <label style="font-weight:400">
       <input type="checkbox" name="competitors_selected" value="{{ loop.index0 }}"
              {{ "checked" if loop.index0 < 3 else "" }}>
-      {{ comp.name }} <span class="muted">({{ comp.domain }})</span>
+      {{ comp.name }} <span class="muted">{{ t["lp"] }}{{ comp.domain }}{{ t["rp"] }}</span>
     </label>
     {% endfor %}
   </div>
@@ -72,11 +72,11 @@
       {% for spec, targets in tier_cards %}
       <label class="tier">
         <input type="radio" name="tier" value="{{ spec.name }}" {{ "checked" if spec.name == default_tier else "" }}>
-        <b>{{ t["tier_name_" + spec.name] }}</b>{% if spec.name == default_tier %} <span class="muted">({{ t["tier_default_word"] }})</span>{% endif %}
+        <b>{{ t["tier_name_" + spec.name] }}</b>{% if spec.name == default_tier %} <span class="muted">{{ t["lp"] }}{{ t["tier_default_word"] }}{{ t["rp"] }}</span>{% endif %}
         <div class="muted" style="margin:2px 0 4px">{{ t["tier_blurb_" + spec.name] }}</div>
         <ul class="ev">
           {#- 只显示勾上的那几家的型号(脚本按上面的开关收起别家的;分号由样式补在显示出来的型号之间) -#}
-          <li>{{ t["tier_models_line"] }}:{% for x in targets %}<span class="tier-model" data-surface="{{ x.surface }}">{{ target_name(x.surface, x.model) }}</span>{% endfor %}</li>
+          <li>{{ t["tier_models_line"] }}{{ t["colon"] }}{% for x in targets %}<span class="tier-model" data-surface="{{ x.surface }}">{{ target_name(x.surface, x.model) }}</span>{% endfor %}</li>
           <li>{{ t["tier_runs_line"].format(n=spec.runs_per_prompt) }}</li>
           <li>{{ t["tier_method_line"] }}{{ t["method_" + spec.mention_method.value] }}</li>
           <li>{{ t["tier_est_line"] }}<b><span class="tier-est" data-tier="{{ spec.name }}">–</span></b></li>
@@ -121,7 +121,7 @@
     <p class="muted" style="margin:2px 0 8px">{{ t["dep_hint"] }}</p>
     <p class="kv">{{ t["est_label"] }}<b><span id="est-calls">–</span></b> {{ t["est_calls_word"] }} ·
       ≈ <b>$<span id="est-cost">–</span></b> ·
-      ≈ <b><span id="est-min">–</span> {{ t["est_min_word"] }}</b>({{ t["est_note"] }})
+      ≈ <b><span id="est-min">–</span> {{ t["est_min_word"] }}</b>{{ t["lp"] }}{{ t["est_note"] }}{{ t["rp"] }}
       <span class="muted">{{ t["est_verify"].format(minutes=verify_minutes) }}</span>
       <span id="est-judge" class="muted" style="display:none"></span>
       <span id="est-high" class="muted"></span>

@@ -175,7 +175,7 @@ _NO_X_NOTE = MethodNote(zh="本次 Grok 的结果不包含 X 内容。",
 # 它 17 份真实回答(11-19 试价后)都只附搜到的清单、不在正文里标出处,那样的回答引用记「看不到」(见模块说明「引用」一条)
 _NO_MARKS_NOTE = MethodNote(
     models=["grok-4.7"],
-    zh="Grok 4.7 的回答通常不标出处,它引用了哪些网页看不到(不是 0);它搜到了哪些网页照常统计。",
+    zh="Grok 4.7 的回答通常不标出处，它引用了哪些网页看不到（不是 0）；它搜到了哪些网页照常统计。",
     en="Grok 4.7 usually does not mark its sources in the answer, so which pages it cited cannot be observed "
        "(this is not zero); the pages it found are still counted.",
 )

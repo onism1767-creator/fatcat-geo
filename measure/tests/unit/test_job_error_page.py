@@ -47,7 +47,7 @@ def _page(job: DiagnosisJob, lang: str) -> str:
 
 def test_credit_and_auth_problems_get_their_own_sentence_in_both_languages():
     credit_zh = _page(_failed_job("ACCOUNT_CREDIT"), "zh")
-    assert "S1(型号 m1)" in credit_zh and "额度不足" in credit_zh and "充值" in credit_zh
+    assert "S1（型号 m1）" in credit_zh and "额度不足" in credit_zh and "充值" in credit_zh
     assert "Your credit balance is too low" in credit_zh and "AccountProblem" not in credit_zh
     auth_zh = _page(_failed_job("ACCOUNT_AUTH"), "zh")
     assert "key 无效或没有使用权限" in auth_zh and "换好后" in auth_zh and "充值" not in auth_zh
@@ -79,7 +79,7 @@ def test_running_job_reports_quiet_minutes_and_stall_code():
     job.run_started_at = datetime.now(UTC) - timedelta(minutes=30)
     job.last_result_at = datetime.now(UTC) - timedelta(minutes=2)
     fresh = _page(job, "zh")
-    assert "最近一次新结果在 2." in fresh and "JOB_STALLED" not in fresh
+    assert "最近一次新结果是 2." in fresh and "JOB_STALLED" not in fresh
     job.last_result_at = datetime.now(UTC) - timedelta(minutes=STALL_MINUTES + 5)
     stalled = _page(job, "zh")
     assert "JOB_STALLED" in stalled and "卡住" in stalled and "接着跑" in stalled

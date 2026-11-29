@@ -151,14 +151,14 @@ def test_report_lists_the_pages_in_both_languages_and_links_only_web_addresses()
     app.state.ctx.registry.add(job)
     client = TestClient(app)
     zh = client.get(f"/jobs/{job.job_id}/report?lang=zh").text
-    assert "AI 引用了、但没写到你的别人的文章(4 篇)" in zh  # 名单在折叠的证据区里
+    assert "AI 引用了、但没写到你的别人的文章（4 篇）" in zh  # 名单在折叠的证据区里
     assert "AI 引用了、但没写到你" not in visible_text(zh)  # 不进主视图
     assert "review.test · Best &lt;CRM&gt; 2026 · 3 次回答引用了它" in zh  # 外来标题转义
     assert 'href="https://review.test/best-crm"' in zh and "javascript:" not in zh.split("cited-elsewhere", 1)[1]
-    assert "还有 2 篇没列出" in zh
+    assert "还有 2 篇没有列出" in zh
     en = client.get(f"/jobs/{job.job_id}/report?lang=en").text
     assert "Other people&#39;s articles the AI cited that don&#39;t mention you (4)" in en
-    assert "cited in 3 answer(s)" in en and "2 more not listed" in en
+    assert "cited in 3 answer(s)" in en and "2 more are not listed" in en
 
 
 def test_summary_only_pages_and_url_fragments_are_not_counted_twice_or_at_all():
