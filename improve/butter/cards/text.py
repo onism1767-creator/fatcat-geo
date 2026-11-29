@@ -6,7 +6,7 @@ from butter.compare import label_text
 from butter.contracts import LegResult
 
 METRIC_TEXT = {"mention": "本品牌提及率", "citation": "官方域名被引率"}
-STAGE_TEXT = {"ACCESS": "访问", "RETRIEVAL": "检索", "CITATION": "引用", "REPRESENTATION": "答案呈现"}
+STAGE_TEXT = {"ACCESS": "读取", "RETRIEVAL": "搜索", "CITATION": "引用", "REPRESENTATION": "描述"}  # 四步的名字,和长报告一样(用户 2026-11-29 定统一)
 DIRECTION_OF = {"won": "变多", "lost": "变少"}
 
 
