@@ -150,6 +150,7 @@ def _view(storage: Any, job_id: str) -> dict[str, Any]:
 
     sampling = job.sampling
     return {
+        "data": _data(job, summary),
         "job": {
             "job_id": job.job_id, "brand": job.brand.model_dump(mode="json"), "website": job.website,
             "category": job.category, "locale": job.locale, "created_at": job.created_at,
@@ -173,6 +174,52 @@ def _view(storage: Any, job_id: str) -> dict[str, Any]:
         "spellings": [s.model_dump(mode="json") for s in job.spellings],
         "stops": [d.model_dump(mode="json") for d in job.stop_details if d.truncated],
         "text": {lang: in_lang(lang) for lang in LANGS},
+    }
+
+
+def _data(job: Any, summary: Any) -> dict[str, Any]:
+    """长报告画图用的数:和上面成句用的是同一批判定结果里的计数,原样拿出来,不重算、不新判定。
+
+    被测对象用「仪器|型号」做键。每一题型、每个被测对象:三步官网线和两步第三方线的 k / n,
+    这一步里 AI 没搜、凭记忆答的次数,竞品提及、好坏评价的计数,和「引用了、但没写到你」的网页。
+    """
+    def key(surface: str, model: str) -> str:
+        return f"{surface}|{model}"
+
+    def pair(finding: Any) -> list[int] | None:
+        return None if finding is None or finding.rate is None else [finding.rate.k, finding.rate.n]
+
+    classes, supporters = [], {}
+    for report in job.class_reports:
+        rows = []
+        for sd in report.diagnosis.surfaces:
+            own = {f.stage.value: f for f in sd.findings}
+            third = {f.stage.value: f for f in sd.third_party}
+            searched = own.get("RETRIEVAL")
+            line = next((m for m in searched.evidence_lines if m.code == "genret.triggered"), None) if searched else None
+            compare, tone, cited = sd.mention_compare, sd.sentiment, sd.third_party_cited_elsewhere
+            rows.append({
+                "key": key(sd.surface, sd.model),
+                "retrieval": pair(own.get("RETRIEVAL")), "citation": pair(own.get("CITATION")),
+                "mention": pair(own.get("REPRESENTATION")),
+                "third_retrieval": pair(third.get("RETRIEVAL")), "third_citation": pair(third.get("CITATION")),
+                "not_searched": int(line.params["n"]) - int(line.params["k"]) if line is not None else 0,
+                "compare": None if compare is None else {
+                    "you": [compare.brand.rate.k, compare.brand.rate.n],
+                    "rivals": [[c.name, c.rate.k, c.rate.n, c.relation] for c in compare.competitors]},
+                "tone": None if tone is None else [tone.positive, tone.neutral, tone.negative, tone.mixed],
+                "cited_elsewhere": [] if cited is None else [[p.url, p.title, p.answers] for p in cited.pages],
+            })
+            for rec in [*sd.recommendations, *sd.third_party_recommendations]:
+                supporters.setdefault(rec.evidence_id, []).append([report.intent.value, key(sd.surface, sd.model)])
+        classes.append({"intent": report.intent.value, "n_prompts": len(report.prompt_texts), "rows": rows})
+    return {
+        "classes": classes,
+        "prompted": [[key(line.surface, model), ok] for line in summary.api_lines for model, ok in line.prompted],
+        "cards": {action.recommendation.evidence_id: {
+            "supporters": supporters.get(action.recommendation.evidence_id, []),
+            "sources": action.recommendation.sources,
+        } for action in summary.actions},
     }
 
 

@@ -141,7 +141,7 @@ def test_no_comparison_report_before_there_is_a_comparison(client: TestClient) -
 def test_before_and_after_are_two_pages_side_by_side_not_one_table() -> None:
     """用户 2026-11-27:改前改后不放在同一张表里比,左边改之前一页、右边改之后一页,两页不同颜色。"""
     page = render(build(Sources(toast=_toast(), compare=COMPARE), "en", generated_at=NOW))
-    chapter = page.split('<section id="c9"')[1].split('<section id="c10"')[0]
+    chapter = page.split('<section class="sec" id="compare"')[1].split('<section class="sec" id=')[0]
     assert chapter.count('<section class="side before"') == 1 and chapter.count('<section class="side after"') == 1
     assert chapter.index("side before") < chapter.index("side after")  # 改之前在左(在前)
     before, after = _side(page, "before"), _side(page, "after")
@@ -152,9 +152,8 @@ def test_before_and_after_are_two_pages_side_by_side_not_one_table() -> None:
     assert "→" not in chapter  # 不再把前后挤在一格里
     for side in (before, after):  # 两页一样的行,同一个 AI 在同一行
         assert side.index("Alpha API · a-one") < side.index("Beta API · b-two")
-    css = page.split("<style>")[1].split("</style>")[0]
-    assert "--before: #dcebf9" in css and "--after: #fbe3da" in css  # 两页两种颜色:网站的浅蓝和珊瑚
-    assert ".side.after { --tone: var(--after);" in css
+    css = page.split("<style>")[1].split("</style>")[0]  # 两页两种颜色:网站的浅蓝和珊瑚
+    assert "background: var(--sky-soft); }" in css and ".side.after { background: var(--coral-soft); }" in css
 
 
 def test_the_comparison_report_stands_alone() -> None:

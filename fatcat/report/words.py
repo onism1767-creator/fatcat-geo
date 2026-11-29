@@ -13,7 +13,7 @@ CHAPTERS = ("conclusion", "method", "access", "retrieval", "citation", "mention"
 
 WORDS: dict[str, dict[str, str]] = {
     "en": {
-        "report": "FatCat GEO report",
+        "report": "FatCat GEO report", "title_site": "FatCat GEO report for {site}",
         "cmp_title": "{brand} · before and after", "cmp_title_plain": "Before and after",
         "generated": "This report was generated on {when}.",
         "toc": "Contents",
@@ -165,7 +165,7 @@ WORDS: dict[str, dict[str, str]] = {
         "lang_note_en": "",
     },
     "zh": {
-        "report": "FatCat GEO 报告",
+        "report": "FatCat GEO 报告", "title_site": "{site} 的 FatCat GEO 报告",
         "cmp_title": "{brand} · 改前改后对比", "cmp_title_plain": "改前改后对比",
         "generated": "这份报告生成于 {when}。",
         "toc": "目录",
