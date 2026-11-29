@@ -451,6 +451,9 @@ def test_evidence_bundle_problems_are_named(tmp_path: Path) -> None:
         weblite_source.load_bundle(tmp_path / "broken.zip")
     newer = _bundle(tmp_path / "new.zip", {"manifest.json": {"ruleset_version": "2.0.0"}, "findings.json": {}})
     assert weblite_source.load_bundle(newer)["ruleset_known"] is False
+    # Quick check 规则集 1.1.0(产品文档 D60)和 Full Toolkit 0.2.0 一起出,两种包都认
+    current = _bundle(tmp_path / "current.zip", {"manifest.json": {"ruleset_version": "1.1.0"}, "findings.json": {}})
+    assert weblite_source.load_bundle(current)["ruleset_known"] is True
 
 
 def test_butter_run_folder_is_read_and_missing_files_are_named(tmp_path: Path) -> None:
