@@ -724,7 +724,7 @@ def test_card_carries_the_eleven_fields_derived_from_events():
     card = sim.card(card_id)
     assert card.schema_version == "card/1" and card.batch_id == "b1" and card.change_item_id == "c0" and card.deployed
     assert card.intervention.target.endswith("的标题") and card.intervention.before == "Classic"   # 1 干预措施
-    assert card.target_stage == "检索"                                                              # 2 目标阶段
+    assert card.target_stage == "搜索"                                                              # 2 目标阶段
     assert "12 道题" in card.hypothesis and "标题复述问题" in card.hypothesis                        # 3 假设
     assert card.evidence.entry_id == TITLE and card.evidence.level == "B" and card.evidence.sources  # 4 依据
     cond = card.test_conditions                                                                      # 5 测试条件

@@ -240,18 +240,18 @@ def test_user_view_leads_with_plain_language(client_and_job):
     view = user_view_of(html)
     # 各 AI 一句话(写法 1,用户定 2026-10-14):每个型号的百分比,不用灯、不用 emoji
     assert "S1：用户不提你时，m1 在 40% 的回答里提到你（30 次里 12 次）；用户直接问起时，本次没测直接问起的题。" in view
-    assert "第二步 · 官网检索（AI 搜索时有没有找到你的官网）" in view  # 四步各一张卡
+    assert "第二步 · 搜索（AI 搜索时有没有找到你的官网）" in view  # 四步各一张卡
     assert "1 个型号里：1 个看不到" in view  # 型号数数,用词不用灯
-    assert "第四步 · 回答提及" in view and "1 个型号里：1 个不够稳定" in view
+    assert "第四步 · 描述" in view and "1 个型号里：1 个不够稳定" in view
     assert "总的来说" in view and "也不打分" not in view  # 只为解释这段话自己的那句,2026-11-28 删了
     assert "这次测了 2 家 AI 的 2 个型号，一共 1 道题，每题问 3 次" in view
     assert "你的官网在本次所有回答里一次都没被当参考" in view  # 最高的一格也是 0 次:直说,不写「最高 0 次」
-    assert "第一步 · 官网访问（爬虫能不能进你的网站）" in view  # 夹具没测官网抓取,只有标题与说明
+    assert "第一步 · 读取（爬虫能不能进你的网站）" in view  # 夹具没测官网抓取,只有标题与说明
     assert "🔴 较弱" in html and "🟡 不够稳定" in html  # 红绿灯 + 定性词(夹具无 PASS 项)
     assert "有 1 处测量结果支持这条建议" in html  # s1 卡在引用、s2 卡在检索,各自的建议互不重合
     assert html.count('class="rec"') == 5  # s1 引用三条 + s2 搜到两条(第三方内容那条 S6 起归第三方线,D9)
     assert "用户问这类产品有哪些好的时（品类发现）" in html  # 题型人话
-    assert "官网检索（AI 搜索时有没有找到你的官网）" in html  # 正式用词(口语解释),用户定 2026-10-13
+    assert "搜索（AI 搜索时有没有找到你的官网）" in html  # 正式用词(口语解释),用户定 2026-10-13;步骤名 2026-11-29 统一成读取、搜索、引用、描述
     assert "本次 30 次回答里，0 次（0%）AI 搜到了你的官网" in html  # 计数在前、百分比跟在后面(用户定 S8)
     assert "让 AI 搜索时更容易找到你" in html  # 建议用人话版(注册表 plain)
     assert "建议先试" not in html  # 各 AI 详情不再重复列建议:「建议先做的事」已去重并标支持来源

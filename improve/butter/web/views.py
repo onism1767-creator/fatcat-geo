@@ -30,8 +30,8 @@ ORIGIN_TEXT = {"rule": "规则生成", "model": "模型起草，已过检查"}
 PHASE_TEXT = {"已出包": "改动包已出", "测基线中": "正在测（改之前）", "基线就绪": "改之前测过了", "已部署": "已放上网站",
               "待再测": "已放上网站", "再测中": "正在测（改之后）", "已比对": "已出对比结果", "已放弃": "已放弃"}
 INTENT_TEXT = {"discovery": "随便问问", "comparison": "横向比较", "local": "具体场景", "brand_defense": "问你的品牌"}
-STAGE_TEXT = {"ACCESS": "能不能被读到", "RETRIEVAL": "能不能被搜到", "CITATION": "会不会被引用",
-              "REPRESENTATION": "说得对不对"}
+STAGE_TEXT = {"ACCESS": "读取", "RETRIEVAL": "搜索", "CITATION": "引用",
+              "REPRESENTATION": "描述"}  # 四步的名字,和长报告一样(用户 2026-11-29 定统一)
 KIND_OF_ENTRY = {"technical_fix": "官方文档要求的做法", "geo_method": "还在验证的做法"}
 PROVIDER_TEXT = {"anthropic": "Anthropic(Claude）", "openai": "OpenAI", "gemini": "Google(Gemini）", "grok": "xAI(Grok）"}
 DEFAULT_TEXT = {

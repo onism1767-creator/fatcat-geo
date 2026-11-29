@@ -53,7 +53,7 @@ There are four steps between an AI crawler reading your site and an AI describin
 | Step | What the AI does | What we measure |
 |---|---|---|
 | 1. Read | AI crawlers read your site | Which AI crawlers are allowed in, and which checks your pages fail |
-| 2. Find | The AI searches the web before it answers | How often your site turns up in those searches |
+| 2. Search | The AI searches the web before it answers | How often your site turns up in those searches |
 | 3. Cite | The AI links to sources in its answer | How often the answers link to your site, and how often they link to other pages about you |
 | 4. Describe | The AI names brands and describes them | How often you're named, how you compare with competitors, and what the AIs say about you |
 
