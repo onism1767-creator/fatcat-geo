@@ -290,10 +290,11 @@ def test_report_is_built_from_whatever_steps_are_done(client: TestClient, tmp_pa
     client.post(f"/projects/{project_id}/improve/start")
     client.post(f"/projects/{project_id}/quick-check", files={"bundle": ("x.zip", _bundle_bytes())})
     english = client.get(f"/projects/{project_id}/report")
-    assert english.status_code == 200 and english.text.count("<h2 ") == 12 and "At a glance" in english.text
-    assert "sampling-line-24-questions" in english.text and "add-organization-jsonld" in english.text
+    assert english.status_code == 200 and english.text.count("<h2") == 9 and "Your AI visibility score" in english.text
+    assert "sampling-line-24-questions" in english.text and 'id="cards"' in english.text
+    assert f"/projects/{project_id}" in english.text  # 再测那几步的按钮通向这个项目
     chinese = client.get(f"/projects/{project_id}/report?lang=zh")
-    assert "一页结论" in chinese.text
+    assert "你的 AI 可见度总分" in chinese.text
     folder = tmp_path / "runs" / project_id
     assert (folder / "report-en.html").read_text(encoding="utf-8") == english.text
     assert (folder / "report-zh.html").is_file()

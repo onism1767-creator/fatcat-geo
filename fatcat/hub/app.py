@@ -695,6 +695,8 @@ def create_app(root: Path, backend: Any, *, inline_jobs: bool = False) -> FastAP
                 sources.weblite = backend.check_bundle(base / p.quick_check)
             if p.compare_file and (base / p.compare_file).is_file():
                 sources.compare = json.loads((base / p.compare_file).read_text(encoding="utf-8"))
+            # 报告里“再次测量”那几步的按钮通向这个项目;存下来的文件从硬盘打开时也要能点,所以写完整地址
+            sources.project = {"id": p.id, "hub": str(request.base_url).rstrip("/"), "deploy_day": getattr(p, "deploy_day", None)}
             page = render(build(sources, lang, generated_at=stamp_now()))
         except ModuleError as exc:
             return show(lang, p, str(exc), 400)

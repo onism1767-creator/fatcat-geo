@@ -15,7 +15,8 @@ from fatcat.modules import ModuleError
 _WANTED = ("manifest.json", "findings.json", "signals.json", "methodology.json")
 _REQUIRED = ("manifest.json", "findings.json")
 _MAX_BYTES = 20 * 1024 * 1024  # 单个 JSON 的上限;真实的证据包里这几个文件都在几十 KB
-SUPPORTED_RULESETS = ("1.0.0",)
+# 1.1.0 只改了文案和 A08 的一种严重度(产品文档 D52、D56、D60),检查项和证据包的格式没有变;旧的 1.0.0 包照样认
+SUPPORTED_RULESETS = ("1.0.0", "1.1.0")
 
 
 def load_bundle(path: Path) -> dict[str, Any]:

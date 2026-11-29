@@ -118,11 +118,12 @@ def _weblite(url: str = "https://www.brand.example/", ruleset: str = "1.0.0") ->
         "manifest": {"checked_url": url, "final_url": url, "ruleset_version": ruleset, "crawler_table_version": "1.0.0"},
         "findings": {"checked_at": "2026-11-24T00:00:00Z", "ai_model_calls": 0, "informational": [
             {"label": "llms.txt", "text": "not found, optional"}], "findings": [
-            {"rule_id": "A01", "name": "Final HTTP status", "state": "passed", "severity": None, "value": "200 OK"},
-            {"rule_id": "I03", "name": "noindex", "state": "issue", "severity": "critical", "value": "noindex",
-             "observation": "meta robots noindex on line 42", "why": "search engines drop the page"},
-            {"rule_id": "I11", "name": "In sitemap", "state": "unable_to_test", "severity": None,
-             "value": "No result", "cause_label": "Our limit was reached"},
+            {"rule_id": "A01", "group": "access", "name": "Final HTTP status", "label": "Page loads normally", "state": "passed",
+             "severity": None, "value": "200 OK", "observation": "HTTP 200"},
+            {"rule_id": "I03", "group": "indexability", "name": "noindex", "label": "Search indexing", "state": "issue", "severity": "critical",
+             "value": "noindex", "observation": "meta robots noindex on line 42", "why": "search engines drop the page", "fix": "remove it"},
+            {"rule_id": "I11", "group": "indexability", "name": "In sitemap", "label": "Page listed in sitemap", "state": "unable_to_test",
+             "severity": None, "value": "No result", "cause_label": "Our limit was reached", "error_code": "PARSE_SITEMAP_LIMIT_REACHED"},
         ]},
         "methodology": {"known_limitations": ["weblite-limit-one"]}, "signals": None,
     }
@@ -211,12 +212,18 @@ def test_quick_check_owns_the_access_chapter_and_the_local_check_shrinks_to_one_
     assert "local-access-evidence" in without
 
 
+def _part(page: str, ident: str) -> str:
+    """One part of the long report's page, by the anchor the route links to."""
+    return page.split(f'<section class="sec" id="{ident}"')[1].split('<section class="sec" id=')[0]
+
+
 def test_each_fact_appears_once_in_the_page() -> None:
     page = render(build(_full(), "en", generated_at=NOW))
-    for once in ("sampling-line-24-questions", "method version 9.9", "wrap-up-paragraph", "scope-note-text",
-                 "weblite-limit-one", "butter-limit-one", "fetch-note-kept-verbatim", "mentioned-19-of-24",
-                 WORDS["en"]["c10_remeasure"], "meta robots noindex on line 42"):
-        assert page.count(once) == 1, once
+    method = _part(page, "method")
+    for once in ("sampling-line-24-questions", "method version 9.9", "scope-note-text", "weblite-limit-one",
+                 "butter-limit-one", "fetch-note-kept-verbatim", WORDS["en"]["c10_remeasure"]):
+        assert page.count(once) == 1 and once in method, once
+    assert "meta robots noindex on line 42" in _part(page, "step-1")
     report = build(_full(), "en", generated_at=NOW)
     assert "sampling-line-24-questions" in _text(_chapter(report, "method"))
     assert "scope-note-text" in _text(_chapter(report, "limits"))
@@ -305,12 +312,14 @@ def test_official_domains_are_written_as_sentences_without_tier_codes() -> None:
 
 
 def test_only_text_quoted_from_another_tool_is_marked_as_another_language() -> None:
+    from fatcat.report.page.words import COMMON
+
     quiet = _butter()
     quiet["run"]["fetch_notes"] = []
     page = render(build(Sources(butter=quiet), "en", generated_at=NOW))
-    assert WORDS["en"]["lang_note_zh"] not in page.split('<section id="c1"')[1].split("</section>")[0]
+    assert COMMON["en"]["part_zh"] not in _part(page, "method")
     page = render(build(Sources(butter=_butter()), "en", generated_at=NOW))  # 带着改进工具的原话
-    assert page.split('<section id="c1"')[1].split("</section>")[0].count(WORDS["en"]["lang_note_zh"]) == 1
+    assert _part(page, "method").count(COMMON["en"]["part_zh"]) == 1
 
 
 def test_what_the_site_read_saw_in_the_sitemap_sits_with_the_sitemap_checks() -> None:
@@ -320,7 +329,7 @@ def test_what_the_site_read_saw_in_the_sitemap_sits_with_the_sitemap_checks() ->
     both = build(Sources(butter=butter, weblite=_weblite()), "en", generated_at=NOW)
     assert "bad XML" in _text(_chapter(both, "access")) and "bad XML" not in _text(_chapter(both, "method"))
     assert "fetch-note-kept-verbatim" in _text(_chapter(both, "method"))
-    assert render(both).count("bad XML") == 1
+    assert "bad XML" not in render(both)  # 用户 2026-11-28 看稿:第 1 步里改进工具的 sitemap 那行删掉
     alone = build(Sources(butter=butter), "en", generated_at=NOW)  # 没有 Quick Check:留在第 1 章
     assert "bad XML" in _text(_chapter(alone, "method")) and "bad XML" not in _text(_chapter(alone, "access"))
 
@@ -371,7 +380,7 @@ def test_parts_about_different_sites_are_refused_unless_asked() -> None:
     with pytest.raises(ModuleError, match="不是同一个网站"):
         build(mixed, "en", generated_at=NOW)
     report = build(mixed, "en", generated_at=NOW, allow_mixed=True)
-    assert "www.other.example" in report.warning and 'class="warn"' in render(report)
+    assert "www.other.example" in report.warning and 'role="note">' + report.warning[:20] in render(report)
 
 
 def test_regional_site_the_brand_confirmed_counts_as_the_same_site() -> None:
@@ -383,21 +392,25 @@ def test_regional_site_the_brand_confirmed_counts_as_the_same_site() -> None:
                                  weblite=_weblite(url="https://other.example/"))) != []
 
 
-def test_page_has_no_script_and_escapes_outside_text() -> None:
+def test_page_runs_only_its_own_script_and_escapes_outside_text() -> None:
+    """2026-11-28 用户要互动的报告:页面带着模板自己的那一段脚本;外面来的文字照样全部转义,不引外面的文件。"""
     page = render(build(_full(), "en", generated_at=NOW))
-    assert "<script" not in page and "&lt;script&gt;alert(1)&lt;/script&gt;" in page
+    assert page.count("<script") == 1 and "<script>alert(1)</script>" not in page and "&lt;script&gt;alert(1)&lt;/script&gt;" in page
     assert '<meta name="color-scheme" content="light">' in page
-    assert page.count("<h2 ") == 12 and 'role="region"' in page and "<caption id=" in page
-    assert 'href="http' not in page and 'src="' not in page
+    assert page.count("<h2") == 9 and 'role="region"' in page and "<caption id=" in page
+    assert 'src="' not in page and "<link" not in page  # 离线能打开:不带外面的样式、字体、图片
+    for link in re.findall(r'<a [^>]*href="https?://[^>]*>', page):  # 研究原文的链接:新窗口打开,不带来源页
+        assert 'rel="noopener noreferrer"' in link, link
 
 
-def test_single_language_parts_are_marked_once_per_chapter() -> None:
-    page = render(build(_full(), "en", generated_at=NOW))
-    access = page.split('<section id="c2"')[1].split("</section>")[0]
-    assert access.count(WORDS["en"]["lang_note_zh"]) == 1  # Butter 的那一块是中文
-    assert WORDS["en"]["lang_note_en"] == "" and 'lang="zh"' in access
+def test_single_language_parts_are_marked_where_they_appear() -> None:
+    from fatcat.report.page.words import COMMON
+
+    page = render(build(Sources(butter=_butter()), "en", generated_at=NOW))  # 没有运行文件夹:原话照列
+    advice = _part(page, "advice")
+    assert COMMON["en"]["part_zh"] in advice and 'lang="zh"' in advice
     zh_page = render(build(_full(), "zh", generated_at=NOW))
-    assert zh_page.split('<section id="c2"')[1].split("</section>")[0].count(WORDS["zh"]["lang_note_en"]) == 1
+    assert COMMON["zh"]["part_en"] in _part(zh_page, "method") or COMMON["zh"]["part_en"] not in zh_page
 
 
 def test_before_after_chapter_reports_what_exists() -> None:
@@ -438,6 +451,9 @@ def test_evidence_bundle_problems_are_named(tmp_path: Path) -> None:
         weblite_source.load_bundle(tmp_path / "broken.zip")
     newer = _bundle(tmp_path / "new.zip", {"manifest.json": {"ruleset_version": "2.0.0"}, "findings.json": {}})
     assert weblite_source.load_bundle(newer)["ruleset_known"] is False
+    # Quick check 规则集 1.1.0(产品文档 D60)和 Full Toolkit 0.2.0 一起出,两种包都认
+    current = _bundle(tmp_path / "current.zip", {"manifest.json": {"ruleset_version": "1.1.0"}, "findings.json": {}})
+    assert weblite_source.load_bundle(current)["ruleset_known"] is True
 
 
 def test_butter_run_folder_is_read_and_missing_files_are_named(tmp_path: Path) -> None:

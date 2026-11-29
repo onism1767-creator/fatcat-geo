@@ -29,6 +29,7 @@ class Sources:
     batches: list[dict[str, Any]] = field(default_factory=list)
     weblite: dict[str, Any] | None = None
     compare: dict[str, Any] | None = None  # 改之前和再测两单的对比(改进工具算的,数来自测量工具存下的判定)
+    project: dict[str, Any] | None = None  # 入口页的项目(id、入口页地址、记下的上线日期);命令行出报告时没有
 
 
 @dataclass
@@ -72,6 +73,8 @@ class Report:
     warning: str | None
     chapters: list[Chapter]
     numbered: bool = True  # 长报告有目录和章号;单独的改前改后对比报告只有一章,两样都不要
+    builder: Any = None  # 长报告画页面要用的 _Builder(图和卡片要原始的数,不只是成句)
+    generated: str = ""
 
 
 @dataclass
@@ -670,6 +673,7 @@ def build(sources: Sources, lang: str, *, generated_at: str, allow_mixed: bool =
     else:
         site = (sources.butter["run"].get("host") if sources.butter
                 else _host(sources.weblite["manifest"].get("final_url")))
-        title = f"{site} · {w['report']}"
+        title = w["title_site"].format(site=site)
     return Report(lang=lang, title=title, subtitle=w["generated"].format(when=generated_at),
-                  warning=w["mixed"].format(sites=", ".join(mismatch)) if mismatch else None, chapters=chapters)
+                  warning=w["mixed"].format(sites=", ".join(mismatch)) if mismatch else None, chapters=chapters,
+                  builder=b, generated=generated_at)

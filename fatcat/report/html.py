@@ -9,6 +9,7 @@ import re
 from html import escape
 
 from fatcat.report.build import Block, Report
+from fatcat.report.page.full import Page
 from fatcat.report.words import WORDS
 
 _CSS = """
@@ -202,6 +203,11 @@ def _block(block: Block, lang: str, ids: _Ids, told: set[str]) -> str:
 
 
 def render(report: Report) -> str:
+    """The long report gets the template with scores and charts (page/full.py); the before-and-after report, the
+    plain chapter page."""
+    if report.builder is not None:
+        return Page(report.builder, report.lang, title=report.title, generated=report.subtitle, warning=report.warning,
+                    project=report.builder.s.project).render()
     words, ids = WORDS[report.lang], _Ids()
     chapters = ""
     for c in report.chapters:
