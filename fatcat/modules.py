@@ -68,7 +68,9 @@ def run_readonly(module: Module, args: list[str], *, pythonpath: Path | None = N
     args 是解释器后面的参数(`-c 代码` 或 `脚本路径 参数…`)。-B 和 PYTHONDONTWRITEBYTECODE:不在它的文件夹里留 .pyc。
     被跑的代码用 `FATCAT_JSON <json>` 交结果,用 `FATCAT_ERROR <一句话>` 说它做不了。
     """
-    full_env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", **(env or {}))
+    # NO_COLOR:子进程的输出写进日志或被这边读,用不着颜色。用户的环境里有 FORCE_COLOR 时,没装 colorama 的 Windows 上
+    # structlog 一启动就报错退出(2026-11-29 试 0.2.0 的包时遇到),入口启动测量工具那一处也一样带上。
+    full_env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", NO_COLOR="1", **(env or {}))
     if module.db_url:  # 自带数据库的装法:读的也是那一个库
         full_env["GEO_DATABASE_URL"] = module.db_url
     if pythonpath is not None:

@@ -181,7 +181,7 @@ class Backend:
             command += ["--deployed", deploy_day]
         if site_run and Path(site_run).is_dir():
             command += ["--run", str(Path(site_run).resolve())]
-        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", NO_COLOR="1")
         try:
             done = subprocess.run(command, cwd=module.require_path(), env=env, capture_output=True, text=True,
                                   encoding="utf-8", errors="replace", timeout=300)
@@ -213,7 +213,7 @@ class Backend:
         if export_zip is not None:
             command += ["--toast-export", str(export_zip.resolve())]
         # 这一步不调模型,所以不把 key 递过去:用不着的进程不给
-        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", NO_COLOR="1")
         try:
             done = subprocess.run(command, cwd=module.require_path(), env=env, capture_output=True, text=True,
                                   encoding="utf-8", errors="replace", timeout=900)
