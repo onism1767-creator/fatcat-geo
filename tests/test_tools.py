@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -11,7 +12,7 @@ from fatcat import project as projects
 from fatcat.hub.backend import Backend, NeedsConfirm
 from fatcat.hub.tools import FAILED, RUNNING, STOPPED, MeasureTool, nobody_listening
 from fatcat.keys import FROM_FILE, FROM_PAGE, KeyStore
-from fatcat.modules import Module, ModuleError
+from fatcat.modules import Module, ModuleError, run_readonly
 from tests.test_hub import FakeBackend, _create, backend, client  # noqa: F401  (client、backend 两个夹具从 conftest 以外借来)  # noqa: F401
 
 NAMES = {"alpha": "ALPHA_API_KEY", "gemini": "GOOGLE_API_KEY"}
@@ -289,3 +290,11 @@ def test_a_closed_local_port_is_known_at_once_and_other_hosts_are_never_guessed(
     assert nobody_listening(f"http://127.0.0.1:{port}") is True      # 关了:半秒内就知道,不等系统那两秒
     assert time.monotonic() - started < 1.5
     assert nobody_listening("http://example.invalid:8600") is False    # 不是本机:不下结论,也不去连
+
+
+def test_child_processes_get_no_colour_even_when_the_user_forces_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """用户的环境里有 FORCE_COLOR 时,没装 colorama 的 Windows 上 structlog 一启动就退出(2026-11-29 试 0.2.0 的包时遇到)。"""
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    module = Module(name="toast", role="measure", path=tmp_path, python=Path(sys.executable))
+    code = "import json, os; print('FATCAT_JSON ' + json.dumps(os.environ.get('NO_COLOR')))"
+    assert run_readonly(module, ["-c", code]) == "1"

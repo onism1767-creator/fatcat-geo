@@ -306,7 +306,7 @@ class MeasureTool:
         return _DB_EXIT.get(done.returncode, f"本机数据库没开起来(脚本退出码 {done.returncode})") + "。测量工具没有启动。"
 
     def _spawn_real(self, extra_env: dict[str, str]) -> Any:
-        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", **extra_env)
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", NO_COLOR="1", **extra_env)
         if self.module.db_url:  # 自带数据库的装法:告诉测量工具连哪一个库
             env["GEO_DATABASE_URL"] = self.module.db_url
         command = [str(self.module.require_python()), "-B", "-m", "report"]
