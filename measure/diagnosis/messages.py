@@ -944,10 +944,10 @@ CATALOG: dict[str, dict[str, str]] = {
 # 回落是否出现在用户视图,由 tests/unit/test_report_page.py 的禁技术词测试把守。
 # 比例一律用「本次 N 次里 k 次」的原始计数表达,不出单点概率(铁律 8 用户层口径)。
 PLAIN: dict[str, dict[str, str]] = {
-    "stage.ACCESS": {"zh": "官网访问（爬虫能不能进你的网站）", "en": "Site access (can crawlers reach your site)"},
-    "stage.RETRIEVAL": {"zh": "官网检索（AI 搜索时有没有找到你的官网）", "en": "Site retrieval (does the AI find your site when it searches)"},
-    "stage.CITATION": {"zh": "官网引用（AI 拿你的官网当参考）", "en": "Site citation (does the AI use your site as a reference)"},
-    "stage.REPRESENTATION": {"zh": "回答提及（AI 回答里有没有提到你、怎么评价你）", "en": "Answer mention (does the AI mention you, and how)"},
+    "stage.ACCESS": {"zh": "读取（爬虫能不能进你的网站）", "en": "Read (can crawlers reach your site)"},
+    "stage.RETRIEVAL": {"zh": "搜索（AI 搜索时有没有找到你的官网）", "en": "Search (does the AI find your site when it searches)"},
+    "stage.CITATION": {"zh": "引用（AI 拿你的官网当参考）", "en": "Cite (does the AI use your site as a reference)"},
+    "stage.REPRESENTATION": {"zh": "描述（AI 回答里有没有提到你、怎么评价你）", "en": "Describe (does the AI mention you, and how)"},
     "retrieval.headline.not_observable": {"zh": "这家 AI 不公开搜索结果，这一项本次看不到", "en": "This AI does not expose its search results; this item could not be observed"},
     "genret.headline.fail": {"zh": "AI 按自己的习惯搜索时，基本没有找到你的官网", "en": "Searching its own way, the AI basically never finds your site"},
     "genret.headline.weak": {"zh": "AI 按自己的习惯搜索时，有时能找到你的官网，不稳定", "en": "Searching its own way, the AI sometimes finds your site, not reliably"},
