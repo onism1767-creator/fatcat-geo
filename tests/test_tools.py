@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -9,9 +10,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from fatcat import project as projects
+from fatcat.hub.app import PROVIDER_NAMES, _keys_block
 from fatcat.hub.backend import Backend, NeedsConfirm
 from fatcat.hub.tools import FAILED, RUNNING, STOPPED, MeasureTool, nobody_listening
 from fatcat.keys import FROM_FILE, FROM_PAGE, KeyStore
+from fatcat.models import CATALOG_FILE
 from fatcat.modules import Module, ModuleError, run_readonly
 from tests.test_hub import FakeBackend, _create, backend, client  # noqa: F401  (client、backend 两个夹具从 conftest 以外借来)  # noqa: F401
 
@@ -68,6 +71,20 @@ def test_key_page_never_shows_a_value(client: TestClient, backend: FakeBackend) 
     assert refused.status_code == 400 and SECRET not in refused.text
     assert client.post("/keys/forget", data={"provider": "alpha"}).status_code == 303 and backend.typed == {}
     assert client.post("/keys", data={"key_alpha": SECRET}, headers={"origin": "http://evil.example"}).status_code == 403
+
+
+def test_each_provider_gets_one_row_with_its_name_variable_and_state() -> None:
+    # 用户 2026-11-29 定(草图方案 A):原来一家拆成三行,一行开头是“·”;现在一家一行,说明文字和状态字不变
+    catalog = json.loads(CATALOG_FILE.read_text(encoding="utf-8"))
+    assert {p["id"] for p in catalog["providers"]} <= set(PROVIDER_NAMES)  # 清单里每一家都有公司名
+    names = {"anthropic": "ANTHROPIC_API_KEY", "gemini": "GOOGLE_API_KEY", "openai": "OPENAI_API_KEY"}
+    block = _keys_block("zh", {"anthropic": None, "gemini": FROM_FILE, "openai": FROM_PAGE}, names, tool_running=False)
+    assert block.count('class="krow"') == 3 and " · " not in block
+    assert '<label class="kname" for="key-anthropic"><span class="who">Anthropic</span><code>ANTHROPIC_API_KEY</code>' in block
+    assert '<span class="kstate none" id="key-anthropic-state">这里没有</span>' in block
+    assert 'id="key-gemini-state">在 .env 里</span>' in block and "<span class=\"who\">Google Gemini</span>" in block
+    assert 'id="key-anthropic" name="key_anthropic" aria-describedby="key-anthropic-state"' in block
+    assert block.count(">忘掉</button>") == 1  # 只有在这里填过的那一家能忘掉
 
 
 # ---------------------------------------------------------------- 开、关测量工具

@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from fatcat import project as projects
-from fatcat.hub.app import BUNDLE_NAME, EXPORT_NAME, _browser_lang, create_app
+from fatcat.hub.app import BUNDLE_NAME, EXPORT_NAME, LOCALE_NAMES, _browser_lang, create_app
 from fatcat.modules import ModuleError
 from fatcat.sources import weblite
 from tests.test_report import _butter, _toast
@@ -180,6 +180,23 @@ def test_home_shows_the_form_and_details_are_entered_once(client: TestClient, tm
     assert page.text.count("<li><h3>") == 6  # 六步都在一页上
     assert "Brand Inc" in page.text and "Finish at least one step above to get a report." in page.text
     assert project_id in client.get("/").text
+
+
+def test_the_question_language_is_two_named_choices_that_start_on_the_page_language(client: TestClient) -> None:
+    # 用户 2026-11-29 定(草图方案 B):不显示 en-US、zh-CN 这种代码,两个选项都摆出来,默认和界面同一种语言
+    assert set(LOCALE_NAMES) == set(projects.LOCALES)
+    en, zh = client.get("/?lang=en").text, client.get("/?lang=zh").text
+    for page in (en, zh):
+        assert "<select" not in page and ">en-US<" not in page and ">zh-CN<" not in page
+        assert page.count('type="radio" name="locale"') == 2
+    assert 'value="en-US" checked>English</label>' in en and 'value="zh-CN">中文</label>' in en
+    assert 'value="zh-CN" checked>中文</label>' in zh and 'value="en-US">English</label>' in zh
+    assert "Results in different languages are not interchangeable." in en and "不同语言的结果不能互相代替。" in zh
+    # 项目页上那一行也写名字
+    project_id = _create(client, locale="zh-CN")
+    assert "<li>提问用的语言：中文</li>" in client.get(f"/projects/{project_id}?lang=zh").text
+    other = _create(client, brand="Other", website="other.example")
+    assert "<li>Language of the questions: English</li>" in client.get(f"/projects/{other}?lang=en").text
 
 
 def test_bad_input_is_explained_and_nothing_is_created(client: TestClient, tmp_path: Path) -> None:
