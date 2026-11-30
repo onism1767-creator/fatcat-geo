@@ -43,6 +43,7 @@ T: dict[str, dict[str, str]] = {
         "new": "Start with a brand", "brand": "Brand name", "aliases": "Other names, separated by commas (optional)",
         "aliases_short": "Other names", "colon": ": ",
         "website": "Main website", "category": "Category", "locale": "Language of the questions",
+        "locale_hint": "Results in different languages are not interchangeable.",
         "create": "Create", "projects": "Your brands", "none": "You have no brands yet.", "back": "All brands",
         "done": "Done", "todo": "Not yet", "running": "Running", "failed": "Failed", "later": "Not connected yet",
         "s0": "Quick Check (optional)",
@@ -115,6 +116,7 @@ T: dict[str, dict[str, str]] = {
         "new": "从一个品牌开始", "brand": "品牌名", "aliases": "别名（用逗号隔开，可不填）",
         "aliases_short": "别名", "colon": "：",
         "website": "官网", "category": "品类", "locale": "提问用的语言",
+        "locale_hint": "不同语言的结果不能互相代替。",
         "create": "创建", "projects": "你的品牌", "none": "你还没有添加品牌。", "back": "全部品牌",
         "done": "做完了", "todo": "还没做", "running": "正在做", "failed": "没做成", "later": "还没接上",
         "s0": "Quick Check（可跳过）",
@@ -186,7 +188,35 @@ ol.steps > li { border: 1px solid var(--line); border-radius: 6px; padding: 0.4r
   margin-inline-start: 0.5rem; color: var(--muted); white-space: nowrap; }
 .inline { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-block: 0.4rem; }
 a { color: inherit; }
+/* 提问用的语言:两个选项都摆出来,点一下就选上(用户 2026-11-29 定,草图方案 B) */
+fieldset.pick { border: 0; margin: 0; padding: 0; min-inline-size: 0; display: grid; gap: 0.2rem; }
+fieldset.pick legend { padding: 0; font-size: 0.92rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-block: 0.2rem; }
+.opts label { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 2.75rem; padding: 0 1rem;
+  border: 1px solid var(--line); border-radius: 4px; font-size: 1rem; cursor: pointer; }
+.opts label:has(:checked) { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.opts input { accent-color: #000; inline-size: 1rem; block-size: 1rem; margin: 0; }
+fieldset.pick p.sub { margin: 0; }
+/* AI key:一家一行,名字和变量名、状态、填 key 的框各占一列;窄屏叠成一列(用户 2026-11-29 定,草图方案 A) */
+form.keys { display: grid; max-inline-size: 44rem; }
+.krow { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(9rem, 1fr) minmax(14rem, 1.4fr);
+  gap: 0.3rem 1.5rem; align-items: center; padding-block: 0.9rem; border-block-start: 1px solid var(--line); }
+.krow:last-of-type { border-block-end: 1px solid var(--line); margin-block-end: 1rem; }
+label.kname { gap: 0.1rem; font-size: 1rem; }
+.kname .who { font-weight: 600; }
+.kname code { color: var(--muted); font: 0.8125rem/1.4 ui-monospace, Consolas, monospace; }
+.kstate { font-size: 0.92rem; }
+.kstate.none { color: var(--muted); }
+.kin { display: flex; gap: 0.6rem; align-items: center; }
+.kin input { flex: 1; min-inline-size: 0; }
+@media (max-width: 40rem) { .krow { grid-template-columns: 1fr; } }
 """
+
+# 提问用的语言,写成名字给人看(测量工具自己的表单也这样写);存的仍是代码
+LOCALE_NAMES = {"zh-CN": ("中文", "zh"), "en-US": ("English", "en")}
+# 各家 key 的服务商,写成公司名给人看;没列在这里的照代号显示
+PROVIDER_NAMES = {"anthropic": "Anthropic", "gemini": "Google Gemini", "openai": "OpenAI", "perplexity": "Perplexity",
+                  "xai": "xAI"}
 
 
 LANG_COOKIE = "fatcat_lang"  # 测量工具用同一个名字:cookie 只认主机名不认端口,在这边选的语言那边也认
@@ -247,23 +277,39 @@ def _keys_block(lang: str, keys: dict[str, str | None], names: dict[str, str], t
     label = {FROM_PAGE: t["keys_page"], FROM_FILE: t["keys_file"], None: t["keys_none"]}
     rows = ""
     for provider, source in keys.items():
+        p = escape(provider)
         forget = (f'<button type="submit" class="quiet" formaction="/keys/forget?lang={lang}" name="provider" '
-                  f'value="{escape(provider)}" formnovalidate>{escape(t["keys_forget"])}</button>'
+                  f'value="{p}" formnovalidate>{escape(t["keys_forget"])}</button>'
                   if source == FROM_PAGE else "")
-        rows += (f'<label>{escape(provider)} · <code>{escape(names.get(provider, ""))}</code> · '
-                 f'{escape(label[source])}<span class="inline"><input type="password" name="key_{escape(provider)}" '
-                 f'autocomplete="off" spellcheck="false">{forget}</span></label>')
+        rows += (f'<div class="krow"><label class="kname" for="key-{p}"><span class="who">'
+                 f'{escape(PROVIDER_NAMES.get(provider, provider))}</span><code>{escape(names.get(provider, ""))}</code>'
+                 f'</label><span class="kstate{" none" if source is None else ""}" id="key-{p}-state">'
+                 f'{escape(label[source])}</span><span class="kin"><input type="password" id="key-{p}" name="key_{p}" '
+                 f'aria-describedby="key-{p}-state" autocomplete="off" spellcheck="false">{forget}</span></div>')
     restart = f'<p class="sub">{escape(t["keys_restart"])}</p>' if tool_running else ""
     return (f'<h2>{escape(t["keys"])}</h2><p>{escape(t["keys_help"])}</p>'
-            f'<form class="stack" method="post" action="/keys?lang={lang}" autocomplete="off">{rows}'
+            f'<form class="keys" method="post" action="/keys?lang={lang}" autocomplete="off">{rows}'
             f'<button type="submit" class="quiet">{escape(t["keys_save"])}</button></form>{restart}')
+
+
+def _locale_name(code: str) -> str:
+    return LOCALE_NAMES[code][0] if code in LOCALE_NAMES else code
+
+
+def _locale_pick(lang: str, t: dict[str, str]) -> str:
+    """提问用的语言:两个选项都摆出来,默认选和界面一样的语言。"""
+    chosen = "zh-CN" if lang == "zh" else "en-US"
+    options = "".join(
+        f'<label lang="{tag}"><input type="radio" name="locale" value="{code}"{" checked" if code == chosen else ""}>'
+        f'{name}</label>' for code, (name, tag) in LOCALE_NAMES.items())
+    return (f'<fieldset class="pick" aria-describedby="locale-hint"><legend>{escape(t["locale"])}</legend>'
+            f'<div class="opts">{options}</div><p class="sub" id="locale-hint">{escape(t["locale_hint"])}</p></fieldset>')
 
 
 def _home(lang: str, items: list[Project], error: str = "", status: int = 200, keys_block: str = "") -> HTMLResponse:
     t = T[lang]
     rows = "".join(f'<li><a href="/projects/{p.id}?lang={lang}">{escape(p.brand)}</a> · {escape(p.website)} · '
                    f"{escape(p.created_at[:16])}</li>" for p in items)
-    options = "".join(f'<option value="{code}">{code}</option>' for code in projects.LOCALES)
     body = (
         f'<p>{escape(t["tagline"])}</p>{_error(t, error)}<h2>{escape(t["new"])}</h2>'
         f'<form class="stack" method="post" action="/projects?lang={lang}">'
@@ -272,7 +318,7 @@ def _home(lang: str, items: list[Project], error: str = "", status: int = 200, k
         f'<label>{escape(t["website"])}<input type="text" name="website" required inputmode="url" '
         'placeholder="https://yourbrand.com" autocomplete="url"></label>'
         f'<label>{escape(t["category"])}<input type="text" name="category" required></label>'
-        f'<label>{escape(t["locale"])}<select name="locale">{options}</select></label>'
+        f'{_locale_pick(lang, t)}'
         f'<button type="submit">{escape(t["create"])}</button></form>'
         f'<h2>{escape(t["projects"])}</h2>' + (f"<ul>{rows}</ul>" if rows else f'<p>{escape(t["none"])}</p>')
         + keys_block)
@@ -300,7 +346,7 @@ def _project_page(lang: str, p: Project, jobs: list[dict[str, Any]] | None, jobs
         f'<button type="submit" class="quiet">{escape(t["s0_add"])}</button></form>')
 
     filled = [("brand", p.brand), ("aliases_short", p.aliases), ("website", p.website), ("category", p.category),
-              ("locale", p.locale)]
+              ("locale", _locale_name(p.locale))]
     details = "<ul>" + "".join(f"<li>{escape(t[key])}{t['colon']}{escape(value)}</li>"
                                for key, value in filled if value) + "</ul>"
 
